@@ -67,3 +67,7 @@ exports.createUser = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('internal', error.message);
     }
 });
+
+const { duesSearch } = require("./duesSearch");
+exports.duesSearch = duesSearch;
+

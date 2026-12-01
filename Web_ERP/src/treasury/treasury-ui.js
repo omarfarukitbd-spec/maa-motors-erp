@@ -1,13 +1,21 @@
 import { TreasuryDAO } from './treasury-dao.js';
-import { calculateTreasuryLedger, filterTreasuryByDateRange } from './treasury-calc.js';
+import {
+    calculateTreasuryLedger,
+    filterTreasuryTransactions,
+    computePeriodSummary,
+    formatMonthYearBangla
+} from './treasury-calc.js';
 import { setupTreasuryActions } from './treasury-actions.js';
 import { printTreasuryReport, exportTreasuryExcel } from './treasury-print.js';
+import { openTreasuryMonthlyYearlyModal } from './treasury-summary-modal.js';
 import { formatAmountWithComma, formatAppDate, getDayOfWeekBangla, escapeHTML, toDBDate, showToast } from '../utils.js';
 
 let rawTransactions = [];
 let openingFund = { openingBalance: 46391562, openingDate: '2026-08-31' };
 let unsubscribeListener = null;
-let currentFilterPeriod = 'all'; // 'all' | 'this_month' | 'last_month' | 'today' | 'custom'
+let currentFilterPeriod = 'all'; // 'all' | 'this_month' | 'last_month' | 'this_year' | 'today' | 'month' | 'custom'
+let currentCategoryFilter = 'all'; // 'all' | 'daily_expense' | 'collection' | 'special' | 'bank_sync'
+let selectedMonthValue = '';
 let customStartDate = '';
 let customEndDate = '';
 
@@ -29,25 +37,51 @@ export async function renderTreasuryUI(container) {
     }));
 
     // Bind Print & Export
-    window.treasuryHandlePrint = () => {
+    const getFilteredExportPayload = () => {
         const calc = calculateTreasuryLedger(rawTransactions, openingFund.openingBalance);
-        const filtered = filterTreasuryByDateRange(calc.transactions, customStartDate, customEndDate);
-        printTreasuryReport({ transactions: filtered, kpis: calc.kpis, openingDate: openingFund.openingDate }, { label: getFilterLabel(), openingDate: openingFund.openingDate });
+        const filtered = filterTreasuryTransactions(calc.transactions, {
+            startDate: customStartDate,
+            endDate: customEndDate,
+            category: currentCategoryFilter
+        });
+        const isFiltered = currentFilterPeriod !== 'all' || currentCategoryFilter !== 'all';
+        const periodKpis = computePeriodSummary(calc.transactions, filtered, openingFund.openingBalance, customStartDate, currentCategoryFilter);
+        return {
+            ledgerData: { transactions: filtered, kpis: calc.kpis, openingDate: openingFund.openingDate },
+            filterInfo: {
+                label: getFilterLabel(),
+                openingDate: openingFund.openingDate,
+                isFiltered,
+                periodKpis,
+                categoryFilter: currentCategoryFilter
+            }
+        };
+    };
+
+    window.treasuryHandlePrint = () => {
+        const { ledgerData, filterInfo } = getFilteredExportPayload();
+        printTreasuryReport(ledgerData, filterInfo);
     };
 
     window.treasuryHandleExcel = () => {
-        const calc = calculateTreasuryLedger(rawTransactions, openingFund.openingBalance);
-        const filtered = filterTreasuryByDateRange(calc.transactions, customStartDate, customEndDate);
-        exportTreasuryExcel({ transactions: filtered, kpis: calc.kpis, openingDate: openingFund.openingDate }, { label: getFilterLabel(), openingDate: openingFund.openingDate });
+        const { ledgerData, filterInfo } = getFilteredExportPayload();
+        exportTreasuryExcel(ledgerData, filterInfo);
+    };
+
+    const updatePeriodButtonStyles = (activePeriod) => {
+        document.querySelectorAll('.tr-period-btn').forEach(b => {
+            b.className = b.getAttribute('data-p') === activePeriod
+                ? 'tr-period-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-md cursor-pointer'
+                : 'tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer';
+        });
     };
 
     window.treasurySetPeriod = (period) => {
         currentFilterPeriod = period;
-        document.querySelectorAll('.tr-period-btn').forEach(b => {
-            b.className = b.getAttribute('data-p') === period
-                ? 'tr-period-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-md cursor-pointer'
-                : 'tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer';
-        });
+        selectedMonthValue = '';
+        const monthSel = document.getElementById('tr-month-select');
+        if (monthSel) monthSel.value = '';
+        updatePeriodButtonStyles(period);
 
         const todayObj = new Date();
         if (period === 'all') {
@@ -64,8 +98,64 @@ export async function renderTreasuryUI(container) {
             const firstOfPrev = new Date(lastOfPrev.getFullYear(), lastOfPrev.getMonth(), 1);
             customStartDate = toDBDate(firstOfPrev);
             customEndDate = toDBDate(lastOfPrev);
+        } else if (period === 'this_year') {
+            const y = todayObj.getFullYear();
+            customStartDate = `${y}-01-01`;
+            customEndDate = `${y}-12-31`;
         }
         renderLedgerTable();
+    };
+
+    window.treasurySetMonth = (monthKey) => {
+        if (!monthKey) {
+            window.treasurySetPeriod('all');
+            return;
+        }
+        currentFilterPeriod = 'month';
+        selectedMonthValue = monthKey;
+        updatePeriodButtonStyles('');
+        const [yr, mo] = monthKey.split('-').map(Number);
+        const lastDay = new Date(yr, mo, 0).getDate();
+        customStartDate = `${monthKey}-01`;
+        customEndDate = `${monthKey}-${String(lastDay).padStart(2, '0')}`;
+        renderLedgerTable();
+    };
+
+    window.treasuryApplyDateRange = () => {
+        const startRaw = document.getElementById('tr-start-date')?.value?.trim() || '';
+        const endRaw = document.getElementById('tr-end-date')?.value?.trim() || '';
+        if (!startRaw || !endRaw) {
+            showToast('শুরুর এবং শেষের উভয় তারিখ দিন!', 'warning');
+            return;
+        }
+        const sDb = toDBDate(startRaw);
+        const eDb = toDBDate(endRaw);
+        if (sDb > eDb) {
+            showToast('শুরুর তারিখ শেষের তারিখের চেয়ে বড় হতে পারবে না!', 'error');
+            return;
+        }
+        currentFilterPeriod = 'custom';
+        selectedMonthValue = '';
+        const monthSel = document.getElementById('tr-month-select');
+        if (monthSel) monthSel.value = '';
+        updatePeriodButtonStyles('');
+        customStartDate = sDb;
+        customEndDate = eDb;
+        renderLedgerTable();
+    };
+
+    window.treasurySetCategory = (cat) => {
+        currentCategoryFilter = cat || 'all';
+        renderLedgerTable();
+    };
+
+    window.treasuryOpenMonthlyYearlyModal = async () => {
+        const calc = calculateTreasuryLedger(rawTransactions, openingFund.openingBalance);
+        await openTreasuryMonthlyYearlyModal(calc.transactions, (monthKey) => {
+            const monthSel = document.getElementById('tr-month-select');
+            if (monthSel) monthSel.value = monthKey;
+            window.treasurySetMonth(monthKey);
+        });
     };
 
     // Load Opening Fund & Listen to Transactions
@@ -112,11 +202,20 @@ function renderLedgerTable() {
     setVal('tr-kpi-outflow', kpis.totalOutflow);
 
     // Filter rows
-    const filteredRows = filterTreasuryByDateRange(calculated.transactions, customStartDate, customEndDate);
+    const filteredRows = filterTreasuryTransactions(calculated.transactions, {
+        startDate: customStartDate,
+        endDate: customEndDate,
+        category: currentCategoryFilter
+    });
+
+    populateMonthDropdown(calculated.transactions);
+    renderFilteredSummaryStrip(calculated.transactions, filteredRows, kpis.openingBalance);
+
     const tbody = document.getElementById('tr-ledger-tbody');
     if (!tbody) return;
 
-    let html = `
+    const showOpeningRow = currentCategoryFilter === 'all';
+    let html = showOpeningRow ? `
         <tr class="bg-amber-950/20 border-b border-amber-500/20 font-bold">
             <td class="py-3 px-3 text-center text-slate-500">-</td>
             <td class="py-3 px-3 text-amber-300 font-mono text-xs whitespace-nowrap"><div class="font-bold">${formatAppDate(openingFund.openingDate)}</div><div class="text-[10px] text-amber-400/80 font-medium font-sans">${getDayOfWeekBangla(openingFund.openingDate)}</div></td>
@@ -130,7 +229,7 @@ function renderLedgerTable() {
                 <button onclick="window.treasuryEditOpeningFund()" class="text-slate-400 hover:text-amber-400 p-1 cursor-pointer" title="প্রারম্ভিক তহবিল এডিট"><i class="fa-solid fa-pen-to-square"></i></button>
             </td>
         </tr>
-    `;
+    ` : '';
 
     if (filteredRows.length === 0) {
         html += `
@@ -194,12 +293,65 @@ function renderLedgerTable() {
     tbody.innerHTML = html;
 }
 
+function populateMonthDropdown(txns = []) {
+    const sel = document.getElementById('tr-month-select');
+    if (!sel) return;
+    const monthsSet = new Set();
+    const now = new Date();
+    monthsSet.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+    txns.forEach(t => {
+        if (t.date && t.date.length >= 7) monthsSet.add(t.date.substring(0, 7));
+    });
+    const sortedMonths = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
+    const currentVal = selectedMonthValue || '';
+    sel.innerHTML = `<option value="">-- মাস নির্বাচন --</option>` + sortedMonths
+        .map(m => `<option value="${m}" ${m === currentVal ? 'selected' : ''}>${formatMonthYearBangla(m)}</option>`)
+        .join('');
+}
+
+function renderFilteredSummaryStrip(allTxns, filteredTxns, openingBal) {
+    const strip = document.getElementById('tr-period-summary-strip');
+    if (!strip) return;
+    const isFiltered = currentFilterPeriod !== 'all' || currentCategoryFilter !== 'all';
+    if (!isFiltered) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+    }
+    const summary = computePeriodSummary(allTxns, filteredTxns, openingBal, customStartDate, currentCategoryFilter);
+    strip.classList.remove('hidden');
+    strip.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-xs">
+            <div class="flex items-center gap-2 font-black text-amber-300">
+                <i class="fa-solid fa-filter text-amber-400"></i>
+                <span>${escapeHTML(getFilterLabel())}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px]">${summary.count} টি লেনদেন</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-mono font-black">
+                <span class="text-emerald-400">মোট ইনফ্লো (+): ৳ ${formatAmountWithComma(summary.totalInflow)}</span>
+                <span class="text-red-400">মোট ব্যয় / খরচ (-): ৳ ${formatAmountWithComma(summary.totalOutflow)}</span>
+                ${currentCategoryFilter === 'all' ? `<span class="text-white">সমাপনী স্থিতি: ৳ ${formatAmountWithComma(summary.currentBalance)}</span>` : ''}
+            </div>
+        </div>
+    `;
+}
+
 function getFilterLabel() {
-    if (currentFilterPeriod === 'all') return 'সব লেনদেন';
-    if (currentFilterPeriod === 'this_month') return 'চলতি মাস';
-    if (currentFilterPeriod === 'last_month') return 'গত মাস';
-    if (currentFilterPeriod === 'today') return 'আজকের দিন';
-    return `${formatAppDate(customStartDate)} থেকে ${formatAppDate(customEndDate)}`;
+    let base = 'সব লেনদেন';
+    if (currentFilterPeriod === 'this_month') base = 'চলতি মাস';
+    else if (currentFilterPeriod === 'last_month') base = 'গত মাস';
+    else if (currentFilterPeriod === 'this_year') base = `চলতি বছর (${new Date().getFullYear()})`;
+    else if (currentFilterPeriod === 'today') base = 'আজকের দিন';
+    else if (currentFilterPeriod === 'month' && selectedMonthValue) base = formatMonthYearBangla(selectedMonthValue);
+    else if (currentFilterPeriod === 'custom') base = `${formatAppDate(customStartDate)} থেকে ${formatAppDate(customEndDate)}`;
+
+    const catLabels = {
+        daily_expense: 'শুধু দৈনিক খরচ',
+        collection: 'শুধু দৈনিক কালেকশন',
+        special: 'বিশেষ লেনদেন',
+        bank_sync: 'ব্যাংক সিঙ্ক'
+    };
+    return currentCategoryFilter !== 'all' ? `${base} • ${catLabels[currentCategoryFilter] || currentCategoryFilter}` : base;
 }
 
 /**
@@ -272,15 +424,45 @@ function getTreasuryTemplate() {
                 </div>
             </div>
 
-            <!-- Period Filter Bar -->
-            <div class="flex items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800 flex-wrap">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <button data-p="all" onclick="window.treasurySetPeriod('all')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-md cursor-pointer">সব লেনদেন</button>
-                    <button data-p="this_month" onclick="window.treasurySetPeriod('this_month')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">চলতি মাস</button>
-                    <button data-p="last_month" onclick="window.treasurySetPeriod('last_month')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">গত মাস</button>
-                    <button data-p="today" onclick="window.treasurySetPeriod('today')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">আজ</button>
+            <!-- Period & Category Filter Bar -->
+            <div class="flex flex-col gap-2.5 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button data-p="all" onclick="window.treasurySetPeriod('all')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-md cursor-pointer">সব লেনদেন</button>
+                        <button data-p="this_month" onclick="window.treasurySetPeriod('this_month')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">চলতি মাস</button>
+                        <button data-p="last_month" onclick="window.treasurySetPeriod('last_month')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">গত মাস</button>
+                        <button data-p="this_year" onclick="window.treasurySetPeriod('this_year')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">চলতি বছর</button>
+                        <button data-p="today" onclick="window.treasurySetPeriod('today')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">আজ</button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="tr-month-select" onchange="window.treasurySetMonth(this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 cursor-pointer">
+                            <option value="">-- মাস নির্বাচন --</option>
+                        </select>
+                        <select id="tr-cat-select" onchange="window.treasurySetCategory(this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 cursor-pointer">
+                            <option value="all">সব ধরন</option>
+                            <option value="daily_expense">শুধু দৈনিক খরচ (-)</option>
+                            <option value="collection">শুধু দৈনিক কালেকশন (+)</option>
+                            <option value="special">বিশেষ লেনদেন</option>
+                            <option value="bank_sync">ব্যাংক সিঙ্ক</option>
+                        </select>
+                        <button onclick="window.treasuryOpenMonthlyYearlyModal()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 flex items-center gap-1.5 cursor-pointer transition-all">
+                            <i class="fa-solid fa-chart-column"></i><span>মাসিক / বাৎসরিক সামারি</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap border-t border-slate-800/80 pt-2">
+                    <span class="text-[11px] font-bold text-slate-400"><i class="fa-solid fa-calendar-days text-amber-400 mr-1"></i>তারিখ থেকে তারিখ:</span>
+                    <input type="text" id="tr-start-date" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 w-32 datepicker" placeholder="শুরুর তারিখ">
+                    <span class="text-slate-500 text-xs font-bold">—</span>
+                    <input type="text" id="tr-end-date" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 w-32 datepicker" placeholder="শেষ তারিখ">
+                    <button onclick="window.treasuryApplyDateRange()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-600 hover:bg-blue-500 text-white cursor-pointer flex items-center gap-1">
+                        <i class="fa-solid fa-magnifying-glass"></i><span>খুঁজুন</span>
+                    </button>
                 </div>
             </div>
+
+            <!-- Live Filtered Period Summary Strip -->
+            <div id="tr-period-summary-strip" class="hidden"></div>
 
             <!-- Main Live Ledger Table -->
             <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">

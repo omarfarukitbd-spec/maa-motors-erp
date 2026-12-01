@@ -119,3 +119,148 @@ export function filterTreasuryByDateRange(list = [], startDate = '', endDate = '
         return true;
     });
 }
+
+const BN_MONTH_NAMES = [
+    'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+];
+
+/**
+ * Formats 'YYYY-MM' into Bengali month-year label e.g. 'ডিসেম্বর ২০২৬'
+ */
+export function formatMonthYearBangla(monthKey) {
+    if (!monthKey || monthKey.length < 7) return monthKey || '';
+    const [yr, mo] = monthKey.split('-');
+    const mIdx = Number(mo) - 1;
+    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    const bnYear = String(yr).replace(/\d/g, d => bnDigits[Number(d)]);
+    const mName = BN_MONTH_NAMES[mIdx] || mo;
+    return `${mName} ${bnYear}`;
+}
+
+/**
+ * Matches a transaction against a category filter
+ */
+export function matchesTreasuryCategory(t, categoryFilter = 'all') {
+    if (!categoryFilter || categoryFilter === 'all') return true;
+    if (categoryFilter === 'daily_expense') {
+        return t.category === 'daily_expense' || (!t.isInflow && (t.title || '').includes('দৈনিক খরচ'));
+    }
+    if (categoryFilter === 'collection') {
+        return t.category === 'collection' || (t.isInflow && (t.title || '').includes('দৈনিক কালেকশন'));
+    }
+    return t.category === categoryFilter;
+}
+
+/**
+ * Filters transactions by date range AND category
+ */
+export function filterTreasuryTransactions(list = [], { startDate = '', endDate = '', category = 'all' } = {}) {
+    const dateFiltered = filterTreasuryByDateRange(list, startDate, endDate);
+    if (!category || category === 'all') return dateFiltered;
+    return dateFiltered.filter(t => matchesTreasuryCategory(t, category));
+}
+
+/**
+ * Computes totals for the currently filtered transaction slice
+ */
+export function computePeriodSummary(allCalculatedTxns = [], filteredTxns = [], openingBalance = 0, startDate = '', categoryFilter = 'all') {
+    let totalInflow = 0;
+    let totalOutflow = 0;
+
+    filteredTxns.forEach(t => {
+        if (t.isInflow) {
+            totalInflow = safeRound(totalInflow + (t.amount || 0));
+        } else {
+            totalOutflow = safeRound(totalOutflow + (t.amount || 0));
+        }
+    });
+
+    let periodOpening = safeRound(openingBalance);
+    if (startDate && categoryFilter === 'all') {
+        const beforeTxns = allCalculatedTxns.filter(t => t.date && t.date < startDate);
+        if (beforeTxns.length > 0) {
+            periodOpening = safeRound(beforeTxns[beforeTxns.length - 1].runningBalance);
+        }
+    }
+
+    const periodClosing = categoryFilter === 'all'
+        ? (filteredTxns.length > 0 ? safeRound(filteredTxns[filteredTxns.length - 1].runningBalance) : periodOpening)
+        : safeRound(totalInflow - totalOutflow);
+
+    return {
+        openingBalance: periodOpening,
+        totalInflow,
+        totalOutflow,
+        netChange: safeRound(totalInflow - totalOutflow),
+        currentBalance: periodClosing,
+        count: filteredTxns.length
+    };
+}
+
+/**
+ * Builds monthly & yearly breakdown for all treasury transactions
+ */
+export function buildMonthlyYearlyBreakdown(calculatedTxns = []) {
+    const monthMap = new Map();
+    const yearMap = new Map();
+
+    calculatedTxns.forEach(t => {
+        if (!t.date || t.date.length < 7) return;
+        const monthKey = t.date.substring(0, 7);
+        const yearKey = t.date.substring(0, 4);
+
+        if (!monthMap.has(monthKey)) {
+            monthMap.set(monthKey, {
+                monthKey,
+                year: yearKey,
+                label: formatMonthYearBangla(monthKey),
+                dailyExpense: 0,
+                otherOutflow: 0,
+                totalOutflow: 0,
+                dailyCollection: 0,
+                otherInflow: 0,
+                totalInflow: 0,
+                netChange: 0,
+                count: 0
+            });
+        }
+        if (!yearMap.has(yearKey)) {
+            yearMap.set(yearKey, {
+                year: yearKey,
+                dailyExpense: 0,
+                otherOutflow: 0,
+                totalOutflow: 0,
+                dailyCollection: 0,
+                otherInflow: 0,
+                totalInflow: 0,
+                netChange: 0,
+                count: 0
+            });
+        }
+
+        const mObj = monthMap.get(monthKey);
+        const yObj = yearMap.get(yearKey);
+        const amt = safeRound(t.amount || 0);
+        const isDailyExp = matchesTreasuryCategory(t, 'daily_expense');
+        const isDailyCol = matchesTreasuryCategory(t, 'collection');
+
+        [mObj, yObj].forEach(bucket => {
+            bucket.count += 1;
+            if (t.isInflow) {
+                bucket.totalInflow = safeRound(bucket.totalInflow + amt);
+                if (isDailyCol) bucket.dailyCollection = safeRound(bucket.dailyCollection + amt);
+                else bucket.otherInflow = safeRound(bucket.otherInflow + amt);
+            } else {
+                bucket.totalOutflow = safeRound(bucket.totalOutflow + amt);
+                if (isDailyExp) bucket.dailyExpense = safeRound(bucket.dailyExpense + amt);
+                else bucket.otherOutflow = safeRound(bucket.otherOutflow + amt);
+            }
+            bucket.netChange = safeRound(bucket.totalInflow - bucket.totalOutflow);
+        });
+    });
+
+    const months = Array.from(monthMap.values()).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+    const years = Array.from(yearMap.values()).sort((a, b) => b.year.localeCompare(a.year));
+    return { months, years };
+}
