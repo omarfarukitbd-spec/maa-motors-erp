@@ -1,6 +1,5 @@
 import { GodownChallansDAO } from './godown-challans-dao.js';
-import { showToast } from '../utils.js';
-import { promptSecurityPin } from '../security/pin-prompt.js';
+import { showToast, promptSecurityPin } from '../utils.js';
 
 /**
  * Format timestamp or date string to readable Bengali/English

@@ -99,13 +99,14 @@ export async function printTreasuryReport(ledgerData, filterInfo = {}) {
     // Row 1: B/F Opening Fund Row (skipped when filtering a specific category like Daily Expense only)
     const rowsArray = [];
     if (!isCategoryOnly) {
+        const bfDate = (filterInfo.isFiltered && filterInfo.startDate) ? filterInfo.startDate : openingDate;
         const bfText = filterInfo.isFiltered
             ? 'নির্বাচিত সময়কালের প্রারম্ভিক স্থিতি (Brought Forward / B/F)'
             : '৩১ আগস্ট ২০২৬ সমাপনী স্থিতি (Brought Forward / B/F)';
         rowsArray.push(`
             <tr class="print-row-no-break" style="background: #fef3c7; border-bottom: 1.5px solid #f59e0b;">
                 <td style="text-align: center; vertical-align: middle; border: 1px solid #cbd5e1; padding: 6px 4px; font-size: 10px; font-family: 'Inter', monospace; color: #64748b;">-</td>
-                <td style="text-align: center; vertical-align: middle; border: 1px solid #cbd5e1; padding: 4px 4px; font-size: 9.5px; font-weight: 800; font-family: 'Inter', monospace; color: #92400e; white-space: nowrap;"><div style="font-weight: 700;">${formatAppDate(openingDate)}</div><div style="font-size: 8px; color: #b45309; font-family: 'Hind Siliguri', sans-serif; font-weight: 600; margin-top: 1px;">${getDayOfWeekBangla(openingDate)}</div></td>
+                <td style="text-align: center; vertical-align: middle; border: 1px solid #cbd5e1; padding: 4px 4px; font-size: 9.5px; font-weight: 800; font-family: 'Inter', monospace; color: #92400e; white-space: nowrap;"><div style="font-weight: 700;">${formatAppDate(bfDate)}</div><div style="font-size: 8px; color: #b45309; font-family: 'Hind Siliguri', sans-serif; font-weight: 600; margin-top: 1px;">${getDayOfWeekBangla(bfDate)}</div></td>
                 <td style="text-align: left; vertical-align: middle; border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 11px; font-weight: 900; font-family: 'Hind Siliguri', sans-serif; color: #92400e;" colspan="2">
                     ${bfText}
                 </td>

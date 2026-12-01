@@ -28,6 +28,13 @@ export async function renderTreasuryUI(container) {
         unsubscribeListener = null;
     }
 
+    // Reset filter state on fresh mount so UI & memory stay synchronized
+    currentFilterPeriod = 'all';
+    currentCategoryFilter = 'all';
+    selectedMonthValue = '';
+    customStartDate = '';
+    customEndDate = '';
+
     container.innerHTML = getTreasuryTemplate();
 
     // Bind Action Handlers
@@ -51,6 +58,7 @@ export async function renderTreasuryUI(container) {
             filterInfo: {
                 label: getFilterLabel(),
                 openingDate: openingFund.openingDate,
+                startDate: customStartDate,
                 isFiltered,
                 periodKpis,
                 categoryFilter: currentCategoryFilter
@@ -215,24 +223,40 @@ function renderLedgerTable() {
     if (!tbody) return;
 
     const showOpeningRow = currentCategoryFilter === 'all';
+    const isDateFiltered = Boolean(customStartDate);
+    const periodSummary = computePeriodSummary(calculated.transactions, filteredRows, kpis.openingBalance, customStartDate, currentCategoryFilter);
+    const bfDisplayDate = isDateFiltered ? customStartDate : openingFund.openingDate;
+    const bfDisplayTitle = isDateFiltered ? 'নির্বাচিত সময়কালের প্রারম্ভিক স্থিতি (B/F)' : '৩১ আগস্ট ২০২৬ সমাপনী স্থিতি (B/F)';
+    const bfDisplayBalance = isDateFiltered ? periodSummary.openingBalance : kpis.openingBalance;
+
     let html = showOpeningRow ? `
         <tr class="bg-amber-950/20 border-b border-amber-500/20 font-bold">
             <td class="py-3 px-3 text-center text-slate-500">-</td>
-            <td class="py-3 px-3 text-amber-300 font-mono text-xs whitespace-nowrap"><div class="font-bold">${formatAppDate(openingFund.openingDate)}</div><div class="text-[10px] text-amber-400/80 font-medium font-sans">${getDayOfWeekBangla(openingFund.openingDate)}</div></td>
+            <td class="py-3 px-3 text-amber-300 font-mono text-xs whitespace-nowrap"><div class="font-bold">${formatAppDate(bfDisplayDate)}</div><div class="text-[10px] text-amber-400/80 font-medium font-sans">${getDayOfWeekBangla(bfDisplayDate)}</div></td>
             <td class="py-3 px-3 text-amber-400 font-black text-xs" colspan="2">
-                <i class="fa-solid fa-vault text-amber-400 mr-1.5"></i>৩১ আগস্ট ২০২৬ সমাপনী স্থিতি (B/F)
+                <i class="fa-solid fa-vault text-amber-400 mr-1.5"></i>${bfDisplayTitle}
             </td>
             <td class="py-3 px-3 text-right text-slate-600 font-mono">-</td>
             <td class="py-3 px-3 text-right text-slate-600 font-mono">-</td>
-            <td class="py-3 px-3 text-right text-emerald-400 font-mono font-black text-sm">৳ ${formatAmountWithComma(kpis.openingBalance)}</td>
+            <td class="py-3 px-3 text-right text-emerald-400 font-mono font-black text-sm">৳ ${formatAmountWithComma(bfDisplayBalance)}</td>
             <td class="py-3 px-3 text-center text-slate-600">
-                <button onclick="window.treasuryEditOpeningFund()" class="text-slate-400 hover:text-amber-400 p-1 cursor-pointer" title="প্রারম্ভিক তহবিল এডিট"><i class="fa-solid fa-pen-to-square"></i></button>
+                ${!isDateFiltered ? `<button onclick="window.treasuryEditOpeningFund()" class="text-slate-400 hover:text-amber-400 p-1 cursor-pointer" title="প্রারম্ভিক তহবিল এডিট"><i class="fa-solid fa-pen-to-square"></i></button>` : '-'}
             </td>
         </tr>
     ` : '';
 
     if (filteredRows.length === 0) {
-        html += `
+        const isAnyFilter = currentFilterPeriod !== 'all' || currentCategoryFilter !== 'all';
+        html += isAnyFilter ? `
+            <tr>
+                <td colspan="8" class="text-center py-10 text-slate-400">
+                    <div class="max-w-md mx-auto space-y-2">
+                        <i class="fa-solid fa-filter-circle-xmark text-2xl text-amber-400"></i>
+                        <p class="font-bold text-xs text-slate-200">নির্বাচিত ফিল্টারে (${escapeHTML(getFilterLabel())}) কোনো লেনদেন পাওয়া যায়নি।</p>
+                    </div>
+                </td>
+            </tr>
+        ` : `
             <tr>
                 <td colspan="8" class="text-center py-10 text-slate-400">
                     <div class="max-w-md mx-auto space-y-2.5">
