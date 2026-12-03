@@ -65,9 +65,12 @@ export function renderInactiveBadge(daysInactive, dateSource) {
  * Builds pure-ASCII BulkSMSBD message using Settings templates (smsTemplateInactiveReminder / smsTemplateReminder)
  */
 export function buildBulkSmsText(customer, settings = {}, dateStr = '') {
-    const shopName = settings?.shopName || "M/S. MAA-MOTOR'S";
+    const rawShop = settings?.shopName || "M/S. MAA-MOTOR'S";
+    const shopName = (typeof window !== 'undefined' && typeof window.toBanglishName === 'function')
+        ? (window.toBanglishName(rawShop) || "M/S. MAA-MOTOR'S")
+        : rawShop;
     const dueAmt = Number(customer.totalDue) || 0;
-    const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(customer.name) : customer.name) || 'Customer';
+    const englishName = (typeof window !== 'undefined' && typeof window.toBanglishName === 'function' ? window.toBanglishName(customer.name) : customer.name) || 'Customer';
     const hasInactiveDays = dueAmt > 0 && customer.daysInactive !== null && customer.daysInactive >= 1;
 
     const defaultReminder = 'Reminder: Dear Sir [AccNo], your due is Tk [Due] on [Date]. Kindly clear payment soon. Thanks! - [Shop]';
@@ -76,7 +79,7 @@ export function buildBulkSmsText(customer, settings = {}, dateStr = '') {
     const template = hasInactiveDays ? settings?.smsTemplateInactiveReminder : settings?.smsTemplateReminder;
     const fallback = hasInactiveDays ? defaultInactive : defaultReminder;
 
-    const built = buildSmsMessage(template, fallback, {
+    return buildSmsMessage(template, fallback, {
         name: englishName,
         accountNo: customer.accountNo || '',
         shopName,
@@ -85,8 +88,6 @@ export function buildBulkSmsText(customer, settings = {}, dateStr = '') {
         rawDue: dueAmt,
         days: customer.daysInactive || 0
     });
-
-    return built.replace(/\s+/g, ' ').replace(/[^\x00-\x7F]/g, '');
 }
 
 /**
