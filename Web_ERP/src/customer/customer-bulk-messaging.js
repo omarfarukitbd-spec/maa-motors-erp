@@ -79,15 +79,24 @@ export async function renderBulkReminderPage(container) {
                 const badge = renderInactiveBadge(c.daysInactive, c.dateSource);
                 const dateDisplay = c.effectiveDate ? formatAppDate(c.effectiveDate) : '-';
                 const sourceText = sourceLabelMap[c.dateSource] || '';
+                const addrText = (c.address && c.address !== '-') ? String(c.address).trim() : '';
+                const zoneText = c.zone ? String(c.zone).trim() : '';
+                const locationHtml = (zoneText || addrText) ? `
+                    <div class="flex items-center gap-1.5 mt-0.5 max-w-[280px]">
+                        ${zoneText ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] text-purple-300 font-bold bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.2 rounded shrink-0"><i class="fa-solid fa-location-dot text-[8px]"></i>${escapeHTML(zoneText)}</span>` : ''}
+                        ${addrText ? `<span class="text-[10.5px] text-slate-400 font-normal truncate" title="${escapeHTML(addrText)}">${escapeHTML(addrText)}</span>` : ''}
+                    </div>
+                ` : '';
 
                 return `
-                    <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors bulk-row" data-search="${escapeHTML((c.name + ' ' + (c.phone || '') + ' ' + (c.accountNo || '')).toLowerCase())}">
+                    <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors bulk-row" data-search="${escapeHTML((c.name + ' ' + (c.phone || '') + ' ' + (c.accountNo || '') + ' ' + addrText + ' ' + zoneText).toLowerCase())}">
                         <td class="py-2.5 px-3 text-center text-xs font-mono text-slate-500 w-12">${idx + 1}</td>
                         <td class="py-2.5 px-3 text-center w-12">
                             <input type="checkbox" class="bulk-cust-chk w-4 h-4 rounded cursor-pointer accent-amber-500" data-id="${c.id}" data-due="${c.totalDue || 0}" ${isDefaultChecked}>
                         </td>
-                        <td class="py-2.5 px-3 font-bold text-white text-xs sm:text-sm whitespace-nowrap">
-                            ${escapeHTML(c.name)} <span class="text-amber-400 font-mono text-xs ml-1">${escapeHTML(acc)}</span>
+                        <td class="py-2.5 px-3 font-bold text-white text-xs sm:text-sm">
+                            <div class="whitespace-nowrap">${escapeHTML(c.name)} <span class="text-amber-400 font-mono text-xs ml-1">${escapeHTML(acc)}</span></div>
+                            ${locationHtml}
                         </td>
                         <td class="py-2.5 px-3 text-slate-300 text-xs font-mono whitespace-nowrap">${escapeHTML(c.phone)}</td>
                         <td class="py-2.5 px-3 text-xs whitespace-nowrap">
