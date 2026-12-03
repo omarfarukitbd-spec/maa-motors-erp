@@ -120,7 +120,7 @@ export async function renderBulkReminderPage(container) {
                     previewEl.innerText = 'প্রিভিউ দেখতে তালিকা থেকে কমপক্ষে ১ জন কাস্টমার সিলেক্ট করুন।';
                 } else {
                     previewEl.innerText = mode === 'sms'
-                        ? buildBulkSmsText(sampleCust, shopName, todayStr)
+                        ? buildBulkSmsText(sampleCust, settings, todayStr)
                         : buildBulkWhatsAppText(sampleCust, shopName, todayStr);
                 }
             }
@@ -327,7 +327,7 @@ export async function renderBulkReminderPage(container) {
             const selectedCustomers = dueCustomers.filter(c => selectedIds.includes(c.id));
             auditLog('BULK_REMINDER', 'Customers', mode, `${selectedCustomers.length} জন (ফিল্টার: ${activeMinDays}+ দিন)`, { count: selectedCustomers.length, minDays: activeMinDays });
 
-            if (mode === 'sms') await startBulkSmsProcess(selectedCustomers, shopName, todayStr);
+            if (mode === 'sms') await startBulkSmsProcess(selectedCustomers, settings, todayStr);
             else await startBulkWhatsAppProcess(selectedCustomers, shopName, todayStr);
         };
 
@@ -340,7 +340,7 @@ export async function renderBulkReminderPage(container) {
     }
 }
 
-async function startBulkSmsProcess(customers, shopName, dateStr) {
+async function startBulkSmsProcess(customers, settings, dateStr) {
     let successCount = 0, failCount = 0;
     let cancelRequested = false;
 
@@ -374,7 +374,7 @@ async function startBulkSmsProcess(customers, shopName, dateStr) {
             customClass: { popup: '!bg-slate-950 !text-white !rounded-3xl border border-slate-800 font-bn', cancelButton: 'm3-btn-tonal !bg-red-950 hover:!bg-red-900 !text-red-300 border border-red-500/30' },
             didOpen: async () => {
                 try {
-                    const msg = buildBulkSmsText(c, shopName, dateStr);
+                    const msg = buildBulkSmsText(c, settings, dateStr);
                     const res = await sendSMS(c.phone, msg, { isBulk: true, returnDetails: true });
                     if (res && res.success) {
                         successCount++;

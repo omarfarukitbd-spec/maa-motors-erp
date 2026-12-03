@@ -218,6 +218,7 @@ export function buildSmsMessage(template, defaultTemplate, params = {}) {
     const amount = params.amount !== undefined ? String(params.amount) : (bill || paid);
     const memo = params.memo ? String(params.memo).trim() : '';
     const type = params.type || 'Cash';
+    const days = params.days !== undefined && params.days !== null ? String(params.days) : '';
 
     // Smart Advance and Zero Balance Detection
     const isAdv = params.isAdvance ||
@@ -283,6 +284,7 @@ export function buildSmsMessage(template, defaultTemplate, params = {}) {
         .replace(/\[Paid\]/g, paid)
         .replace(/\[Amount\]/g, amount)
         .replace(/\[Type\]/g, type)
+        .replace(/\[Days\]/g, days)
         .replace(/\[Due\]/g, cleanDue);
 
     // Fail-safe date injection: if custom template lacks [Date] and date is provided

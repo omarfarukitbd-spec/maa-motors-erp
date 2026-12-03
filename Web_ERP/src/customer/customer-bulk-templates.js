@@ -1,4 +1,4 @@
-import { formatAmountWithComma, toDBDate } from '../utils.js';
+import { formatAmountWithComma, toDBDate, buildSmsMessage } from '../utils.js';
 import { calculateElapsedDays } from '../financial_summary/financial-summary-aging.js';
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -62,22 +62,31 @@ export function renderInactiveBadge(daysInactive, dateSource) {
 }
 
 /**
- * Builds pure-ASCII BulkSMSBD message mentioning inactive payment days when applicable
+ * Builds pure-ASCII BulkSMSBD message using Settings templates (smsTemplateInactiveReminder / smsTemplateReminder)
  */
-export function buildBulkSmsText(customer, shopName, dateStr) {
-    const accStr = customer.accountNo ? ` (${customer.accountNo})` : '';
-    const absAmount = formatAmountWithComma(Math.abs(customer.totalDue || 0));
+export function buildBulkSmsText(customer, settings = {}, dateStr = '') {
+    const shopName = settings?.shopName || "M/S. MAA-MOTOR'S";
+    const dueAmt = Number(customer.totalDue) || 0;
     const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(customer.name) : customer.name) || 'Customer';
+    const hasInactiveDays = dueAmt > 0 && customer.daysInactive !== null && customer.daysInactive >= 1;
 
-    let rawMsg = '';
-    if (customer.totalDue > 0 && customer.daysInactive !== null && customer.daysInactive >= 1) {
-        rawMsg = `Reminder: Dear ${englishName}${accStr}, you have not made any payment in the last ${customer.daysInactive} days. Current due is Tk ${absAmount}. Kindly pay urgently. - ${shopName}`;
-    } else {
-        const balanceText = (customer.totalDue < 0) ? `Advance is Tk ${absAmount}` : `due is Tk ${absAmount}`;
-        rawMsg = `Reminder: Dear ${englishName}${accStr}, your ${balanceText} on ${dateStr}. Kindly clear payment soon. Thanks! - ${shopName}`;
-    }
+    const defaultReminder = 'Reminder: Dear Sir [AccNo], your due is Tk [Due] on [Date]. Kindly clear payment soon. Thanks! - [Shop]';
+    const defaultInactive = 'Reminder: Dear Sir [AccNo], no payment received in last [Days] days. Your due is Tk [Due] on [Date]. Please pay urgently. - [Shop]';
 
-    return rawMsg.replace(/\s+/g, ' ').replace(/[^\x00-\x7F]/g, '');
+    const template = hasInactiveDays ? settings?.smsTemplateInactiveReminder : settings?.smsTemplateReminder;
+    const fallback = hasInactiveDays ? defaultInactive : defaultReminder;
+
+    const built = buildSmsMessage(template, fallback, {
+        name: englishName,
+        accountNo: customer.accountNo || '',
+        shopName,
+        date: dateStr,
+        due: formatAmountWithComma(Math.abs(dueAmt)),
+        rawDue: dueAmt,
+        days: customer.daysInactive || 0
+    });
+
+    return built.replace(/\s+/g, ' ').replace(/[^\x00-\x7F]/g, '');
 }
 
 /**

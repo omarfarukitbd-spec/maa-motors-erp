@@ -78,6 +78,10 @@ export function renderSettings(container) {
                             <textarea id="set-sms-reminder" rows="2" disabled class="m3-field opacity-80 text-xs font-mono" oninput="window.checkSmsLength(this, 'sms-rem-count')"></textarea>
                         </div>
                         <div>
+                            <div class="flex justify-between text-xs font-bold mb-1"><span class="text-slate-300">পেমেন্ট বিরতি তাগাদা (Days) SMS টেমপ্লেট</span><span id="sms-inact-rem-count" class="text-emerald-400">0/155</span></div>
+                            <textarea id="set-sms-inactive-reminder" rows="2" disabled class="m3-field opacity-80 text-xs font-mono" oninput="window.checkSmsLength(this, 'sms-inact-rem-count')"></textarea>
+                        </div>
+                        <div>
                             <div class="flex justify-between text-xs font-bold mb-1"><span class="text-slate-300">ভুল মেসেজ সংশোধনী SMS টেমপ্লেট</span><span id="sms-corr-count" class="text-emerald-400">0/155</span></div>
                             <textarea id="set-sms-correction" rows="2" disabled class="m3-field opacity-80 text-xs font-mono" oninput="window.checkSmsLength(this, 'sms-corr-count')"></textarea>
                         </div>
@@ -155,6 +159,7 @@ export async function loadSettings() {
             'set-shop-phone': data.shopPhone || '01819-397669, 01815-707934', 'set-shop-address': data.shopAddress || 'দোকান নং-২২, রহমান টাওয়ার, ১ নং রেইল গেইট, মুরাদপুর, হাটহাজারী রোড, চট্টগ্রাম।',
             'set-print-size': data.printSize || 'a4',
             'set-sms-reminder': (data.smsTemplateReminder || 'Reminder: Dear Sir [AccNo], your due is Tk [Due] on [Date]. Kindly clear payment soon. Thanks! - [Shop]').replace(/Dear\s*\[Name\]/gi, 'Dear Sir'),
+            'set-sms-inactive-reminder': (data.smsTemplateInactiveReminder || 'Reminder: Dear Sir [AccNo], no payment received in last [Days] days. Your due is Tk [Due] on [Date]. Please pay urgently. - [Shop]').replace(/Dear\s*\[Name\]/gi, 'Dear Sir'),
             'set-sms-opening': (data.smsTemplateOpening || 'Dear Sir [AccNo], A/C opened at [Shop] on [Date]. Opening Due: Tk [Due]. Thanks!').replace(/Dear\s*\[Name\]/gi, 'Dear Sir'),
             'set-sms-new-bill': (data.smsTemplateNew || 'Dear Sir [AccNo], Memo #[Memo] of Tk [Bill] created on [Date]. Paid: Tk [Paid], Due: Tk [Due]. Thanks! - [Shop]').replace(/Dear\s*\[Name\]/gi, 'Dear Sir'),
             'set-sms-payment': data.smsTemplatePaid || 'We have received your payment of Tk [Paid] on [Date]. Your updated due is Tk [Due]. Thank you for staying with us! - [Shop]',
@@ -187,6 +192,7 @@ export async function saveSettings() {
     btn.disabled = true; btn.innerHTML = 'সেভ হচ্ছে...';
 
     const smsRem = document.getElementById('set-sms-reminder')?.value.trim() || '';
+    const smsInactiveRem = document.getElementById('set-sms-inactive-reminder')?.value.trim() || '';
     const smsOpening = document.getElementById('set-sms-opening')?.value.trim() || '';
     const smsNew = document.getElementById('set-sms-new-bill')?.value.trim() || '';
     const smsPaid = document.getElementById('set-sms-payment')?.value.trim() || '';
@@ -218,6 +224,7 @@ export async function saveSettings() {
         printSize: document.getElementById('set-print-size')?.value || 'a4',
         shopLogo: getCurrentLogo(),
         smsTemplateReminder: smsRem,
+        smsTemplateInactiveReminder: smsInactiveRem,
         smsTemplateOpening: smsOpening,
         smsTemplateNew: smsNew,
         smsTemplatePaid: smsPaid,
