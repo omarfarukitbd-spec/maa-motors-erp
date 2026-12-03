@@ -61,14 +61,27 @@ export function renderInactiveBadge(daysInactive, dateSource) {
     return `<span class="px-2 py-0.5 rounded-full border ${colorCls} text-[10px] font-black whitespace-nowrap">${toBnDigits(daysInactive)} দিন ${suffix}</span>`;
 }
 
+function resolveEnglishShopName(rawShop) {
+    const str = String(rawShop || '').trim();
+    if (!str) return "M/S. MAA-MOTOR'S";
+
+    // If shopName has both Bengali and English (e.g. "মেসার্স মা মোটরস (M/S. MAA-MOTOR'S)"), use the clean English part
+    const asciiOnly = str.replace(/[^\x00-\x7F]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/[a-zA-Z]{2,}/.test(asciiOnly)) {
+        return asciiOnly.replace(/^\((.+)\)$/, '$1').trim();
+    }
+
+    if (typeof window !== 'undefined' && typeof window.toBanglishName === 'function') {
+        return window.toBanglishName(str) || "M/S. MAA-MOTOR'S";
+    }
+    return str;
+}
+
 /**
  * Builds pure-ASCII BulkSMSBD message using Settings templates (smsTemplateInactiveReminder / smsTemplateReminder)
  */
 export function buildBulkSmsText(customer, settings = {}, dateStr = '') {
-    const rawShop = settings?.shopName || "M/S. MAA-MOTOR'S";
-    const shopName = (typeof window !== 'undefined' && typeof window.toBanglishName === 'function')
-        ? (window.toBanglishName(rawShop) || "M/S. MAA-MOTOR'S")
-        : rawShop;
+    const shopName = resolveEnglishShopName(settings?.shopName);
     const dueAmt = Number(customer.totalDue) || 0;
     const englishName = (typeof window !== 'undefined' && typeof window.toBanglishName === 'function' ? window.toBanglishName(customer.name) : customer.name) || 'Customer';
     const hasInactiveDays = dueAmt > 0 && customer.daysInactive !== null && customer.daysInactive >= 1;
