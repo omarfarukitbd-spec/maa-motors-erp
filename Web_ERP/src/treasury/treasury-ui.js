@@ -79,8 +79,8 @@ export async function renderTreasuryUI(container) {
     const updatePeriodButtonStyles = (activePeriod) => {
         document.querySelectorAll('.tr-period-btn').forEach(b => {
             b.className = b.getAttribute('data-p') === activePeriod
-                ? 'tr-period-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-md cursor-pointer'
-                : 'tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer';
+                ? 'tr-period-btn px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 shadow-sm cursor-pointer transition-all'
+                : 'tr-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-all';
         });
     };
 
@@ -385,40 +385,41 @@ function getTreasuryTemplate() {
     return `
         <div class="space-y-5">
             <!-- Top Header & Action Buttons -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800/80 p-4 sm:p-5 rounded-3xl shadow-xl">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="p-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 text-lg">
-                            <i class="fa-solid fa-vault"></i>
-                        </span>
-                        <div>
-                            <h2 class="text-lg sm:text-xl font-black text-white">মাস্টার ট্রেজারি ও সেন্ট্রাল ফান্ড বহি</h2>
-                            <p class="text-xs text-slate-400">মালিকের কেন্দ্রীয় মূলধন তহবিল ও লাইভ রানিং ব্যালেন্স লেজার</p>
-                        </div>
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 bg-slate-900/90 border border-slate-800/80 p-4 rounded-3xl shadow-xl">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/30 text-lg flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-vault"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="text-lg sm:text-xl font-black text-white leading-tight truncate">মাস্টার ট্রেজারি ও সেন্ট্রাল ফান্ড বহি</h2>
+                        <p class="text-[11px] text-slate-400 truncate">মালিকের কেন্দ্রীয় মূলধন তহবিল ও লাইভ রানিং ব্যালেন্স লেজার</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button onclick="window.treasuryOpenDailyCollection()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all cursor-pointer">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="window.treasuryOpenDailyCollection()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/25 transition-all cursor-pointer">
                         <i class="fa-solid fa-hand-holding-dollar"></i><span>+ দৈনিক কালেকশন</span>
                     </button>
-                    <button onclick="window.treasuryOpenDailyExpense()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-600/30 transition-all cursor-pointer">
+                    <button onclick="window.treasuryOpenDailyExpense()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] font-black bg-red-600 hover:bg-red-500 text-white shadow-md shadow-red-600/25 transition-all cursor-pointer">
                         <i class="fa-solid fa-wallet"></i><span>- দৈনিক খরচ</span>
                     </button>
-                    <button onclick="window.treasuryOpenSpecialTransaction()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg transition-all cursor-pointer">
+                    <button onclick="window.treasuryOpenSpecialTransaction()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] font-black bg-indigo-600 hover:bg-indigo-500 text-white shadow-md transition-all cursor-pointer">
                         <i class="fa-solid fa-plus"></i><span>বিশেষ লেনদেন</span>
                     </button>
-                    <button onclick="window.treasuryOpenBankSyncModal()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-black bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30 transition-all cursor-pointer" title="ব্যাংকিং লেজার থেকে ১ ক্লিকে জমা ও উত্তোলন আমদানি করুন">
+                    <button onclick="window.treasuryOpenBankSyncModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] font-black bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/25 transition-all cursor-pointer" title="ব্যাংকিং লেজার থেকে ১ ক্লিকে জমা ও উত্তোলন আমদানি করুন">
                         <i class="fa-solid fa-building-columns text-blue-200"></i><span>ব্যাংক ফান্ড সিঙ্ক</span>
                     </button>
-                    <button onclick="window.treasuryEditOpeningFund()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-all cursor-pointer" title="প্রারম্ভিক তহবিল (B/F) সেট বা পরিবর্তন">
-                        <i class="fa-solid fa-vault text-amber-400"></i><span>প্রারম্ভিক তহবিল (B/F)</span>
+                    <button onclick="window.treasuryEditOpeningFund()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition-all cursor-pointer" title="প্রারম্ভিক তহবিল (B/F) সেট বা পরিবর্তন">
+                        <i class="fa-solid fa-vault text-amber-400"></i><span>B/F</span>
                     </button>
-                    <button onclick="window.treasuryHandlePrint()" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
-                        <i class="fa-solid fa-print text-amber-400"></i><span>প্রিন্ট</span>
-                    </button>
-                    <button onclick="window.treasuryHandleExcel()" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
-                        <i class="fa-solid fa-file-excel text-emerald-400"></i><span>এক্সেল</span>
-                    </button>
+                    <div class="inline-flex items-center bg-slate-950/70 border border-slate-800 rounded-xl p-0.5">
+                        <button onclick="window.treasuryHandlePrint()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition-all">
+                            <i class="fa-solid fa-print text-amber-400"></i><span>প্রিন্ট</span>
+                        </button>
+                        <div class="w-px h-4 bg-slate-800"></div>
+                        <button onclick="window.treasuryHandleExcel()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-bold text-slate-200 hover:bg-slate-800 cursor-pointer transition-all">
+                            <i class="fa-solid fa-file-excel text-emerald-400"></i><span>এক্সেল</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -448,40 +449,56 @@ function getTreasuryTemplate() {
                 </div>
             </div>
 
-            <!-- Period & Category Filter Bar -->
-            <div class="flex flex-col gap-2.5 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button data-p="all" onclick="window.treasurySetPeriod('all')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-md cursor-pointer">সব লেনদেন</button>
-                        <button data-p="this_month" onclick="window.treasurySetPeriod('this_month')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">চলতি মাস</button>
-                        <button data-p="last_month" onclick="window.treasurySetPeriod('last_month')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">গত মাস</button>
-                        <button data-p="this_year" onclick="window.treasurySetPeriod('this_year')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">চলতি বছর</button>
-                        <button data-p="today" onclick="window.treasurySetPeriod('today')" class="tr-period-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">আজ</button>
+            <!-- Executive Period & Category Filter Bar -->
+            <div class="flex flex-col gap-3 bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800/90 shadow-lg">
+                <!-- Row 1: Quick Segmented Periods + Monthly/Yearly Report Button -->
+                <div class="flex items-center justify-between gap-2.5 flex-wrap">
+                    <div class="inline-flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 flex-wrap">
+                        <button data-p="all" onclick="window.treasurySetPeriod('all')" class="tr-period-btn px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 shadow-sm cursor-pointer transition-all">সব লেনদেন</button>
+                        <button data-p="this_month" onclick="window.treasurySetPeriod('this_month')" class="tr-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-all">চলতি মাস</button>
+                        <button data-p="last_month" onclick="window.treasurySetPeriod('last_month')" class="tr-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-all">গত মাস</button>
+                        <button data-p="this_year" onclick="window.treasurySetPeriod('this_year')" class="tr-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-all">চলতি বছর</button>
+                        <button data-p="today" onclick="window.treasurySetPeriod('today')" class="tr-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/80 cursor-pointer transition-all">আজ</button>
                     </div>
+                    <button onclick="window.treasuryOpenMonthlyYearlyModal()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500/20 to-amber-500/15 hover:from-rose-500/30 hover:to-amber-500/25 text-rose-300 border border-rose-500/35 flex items-center gap-2 cursor-pointer transition-all shadow-sm">
+                        <i class="fa-solid fa-chart-column text-amber-400"></i><span>মাসিক / বাৎসরিক সামারি</span>
+                    </button>
+                </div>
+
+                <!-- Row 2: Inline Month, Category & Date-to-Date Controls -->
+                <div class="flex items-center justify-between gap-2.5 flex-wrap border-t border-slate-800/80 pt-2.5">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <select id="tr-month-select" onchange="window.treasurySetMonth(this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 cursor-pointer">
-                            <option value="">-- মাস নির্বাচন --</option>
-                        </select>
-                        <select id="tr-cat-select" onchange="window.treasurySetCategory(this.value)" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 cursor-pointer">
-                            <option value="all">সব ধরন</option>
-                            <option value="daily_expense">শুধু দৈনিক খরচ (-)</option>
-                            <option value="collection">শুধু দৈনিক কালেকশন (+)</option>
-                            <option value="special">বিশেষ লেনদেন</option>
-                            <option value="bank_sync">ব্যাংক সিঙ্ক</option>
-                        </select>
-                        <button onclick="window.treasuryOpenMonthlyYearlyModal()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 flex items-center gap-1.5 cursor-pointer transition-all">
-                            <i class="fa-solid fa-chart-column"></i><span>মাসিক / বাৎসরিক সামারি</span>
+                        <div class="flex items-center gap-1.5 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-1">
+                            <i class="fa-solid fa-calendar text-amber-400 text-[11px]"></i>
+                            <select id="tr-month-select" onchange="window.treasurySetMonth(this.value)" class="bg-transparent text-slate-200 text-xs font-bold py-0.5 pr-1 cursor-pointer focus:outline-none">
+                                <option value="" class="bg-slate-900">-- মাস নির্বাচন --</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-1">
+                            <i class="fa-solid fa-layer-group text-cyan-400 text-[11px]"></i>
+                            <select id="tr-cat-select" onchange="window.treasurySetCategory(this.value)" class="bg-transparent text-slate-200 text-xs font-bold py-0.5 pr-1 cursor-pointer focus:outline-none">
+                                <option value="all" class="bg-slate-900">সব ধরন</option>
+                                <option value="daily_expense" class="bg-slate-900">শুধু দৈনিক খরচ (-)</option>
+                                <option value="collection" class="bg-slate-900">শুধু দৈনিক কালেকশন (+)</option>
+                                <option value="special" class="bg-slate-900">বিশেষ লেনদেন</option>
+                                <option value="bank_sync" class="bg-slate-900">ব্যাংক সিঙ্ক</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap">তারিখ থেকে তারিখ:</span>
+                        <div class="w-[145px] shrink-0">
+                            <input type="text" id="tr-start-date" class="w-full bg-slate-950 border border-slate-700/90 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 datepicker" placeholder="শুরুর তারিখ">
+                        </div>
+                        <span class="text-slate-500 text-xs font-black">—</span>
+                        <div class="w-[145px] shrink-0">
+                            <input type="text" id="tr-end-date" class="w-full bg-slate-950 border border-slate-700/90 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 datepicker" placeholder="শেষ তারিখ">
+                        </div>
+                        <button onclick="window.treasuryApplyDateRange()" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-blue-600 hover:bg-blue-500 text-white cursor-pointer flex items-center gap-1.5 shadow-md shadow-blue-600/20 transition-all shrink-0">
+                            <i class="fa-solid fa-magnifying-glass"></i><span>খুঁজুন</span>
                         </button>
                     </div>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap border-t border-slate-800/80 pt-2">
-                    <span class="text-[11px] font-bold text-slate-400"><i class="fa-solid fa-calendar-days text-amber-400 mr-1"></i>তারিখ থেকে তারিখ:</span>
-                    <input type="text" id="tr-start-date" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 w-32 datepicker" placeholder="শুরুর তারিখ">
-                    <span class="text-slate-500 text-xs font-bold">—</span>
-                    <input type="text" id="tr-end-date" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold rounded-xl px-2.5 py-1.5 w-32 datepicker" placeholder="শেষ তারিখ">
-                    <button onclick="window.treasuryApplyDateRange()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-blue-600 hover:bg-blue-500 text-white cursor-pointer flex items-center gap-1">
-                        <i class="fa-solid fa-magnifying-glass"></i><span>খুঁজুন</span>
-                    </button>
                 </div>
             </div>
 
