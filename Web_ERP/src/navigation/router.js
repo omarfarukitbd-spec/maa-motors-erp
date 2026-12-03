@@ -1,6 +1,6 @@
 import { initCustomerCache } from '../customer/index.js';
 import { renderDashboard, unsubscribeDashboard } from '../dashboard.js';
-import { renderCustomers } from '../customer/index.js';
+import { renderCustomers, renderBulkReminderPage } from '../customer/index.js';
 import { renderLedger } from '../ledger.js';
 import { renderExpenses } from '../expense.js';
 import { renderSettings } from '../settings.js';
@@ -141,6 +141,7 @@ export function navigate(view, params = {}) {
     switch(view) {
         case 'dashboard': renderDashboard(container, params); break;
         case 'customers': renderCustomers(container); break;
+        case 'bulk-reminder': renderBulkReminderPage(container); break;
         case 'ledger': renderLedger(container, params); break;
         case 'zone-reports': renderZoneReports(container); break;
         case 'financial-summary': renderFinancialSummary(container, params); break;

@@ -7,12 +7,12 @@ import { CustomerDAO, ZoneDAO } from '../dao.js';
 import Swal from 'sweetalert2';
 import { formatAmountWithComma } from '../utils.js';
 
-import { triggerBulkReminderFlow } from './customer-bulk-messaging.js';
+import { triggerBulkReminderFlow, renderBulkReminderPage } from './customer-bulk-messaging.js';
 import { initCustomerHotkeys, showCustomerKeyboardGuide } from './customer-hotkeys.js';
 import { openContactExportModal } from './customer-contact-export.js';
 import { startGooglePeopleSyncFlow } from './google-people-sync.js';
 
-export { renderCustomers, initCustomerCache, getCustomerCache, quickAddCustomer, triggerBulkReminderFlow, initCustomerHotkeys, showCustomerKeyboardGuide, openContactExportModal, startGooglePeopleSyncFlow };
+export { renderCustomers, initCustomerCache, getCustomerCache, quickAddCustomer, triggerBulkReminderFlow, renderBulkReminderPage, initCustomerHotkeys, showCustomerKeyboardGuide, openContactExportModal, startGooglePeopleSyncFlow };
 
 export async function loadCustomers() {
     initCustomerCache();

@@ -7,45 +7,57 @@ import { auditLog } from '../audit.js';
 
 export async function triggerBulkReminderFlow() {
     if (!(await promptSecurityPin("বাল্ক তাগাদা পাঠানো", "sendBulkSMS"))) return;
+    if (typeof window.navigate === 'function') {
+        window.navigate('bulk-reminder');
+    } else {
+        const container = document.getElementById('view-container');
+        if (container) await renderBulkReminderPage(container);
+    }
+}
+
+export async function renderBulkReminderPage(container) {
+    if (!container) return;
+
+    container.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-24 font-bn space-y-3">
+            <i class="fa-solid fa-spinner fa-spin text-3xl text-amber-400"></i>
+            <p class="text-sm font-bold text-slate-300">বকেয়া কাস্টমার ও সকল পেমেন্ট ইতিহাস যাচাই করা হচ্ছে...</p>
+        </div>
+    `;
 
     try {
-        Swal.fire({
-            title: 'লোডিং...',
-            text: 'বকেয়া কাস্টমার তালিকা ও পেমেন্ট ইতিহাস স্ক্যান করা হচ্ছে...',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading(),
-            customClass: { popup: '!bg-slate-950 !text-white !rounded-3xl border border-slate-800 font-bn' }
-        });
-
         const todayDbStr = getTodayLocalDateString();
         const [allCustomers, activityMap, settings] = await Promise.all([
             CustomerDAO.getAll(),
-            buildCustomerActivityMap(false),
+            buildCustomerActivityMap(true),
             SettingsDAO.getAppSettings()
         ]);
 
+        // Strict ground-truth filter: positive due (>= 1 BDT), not archived/deleted, has phone
         const dueCustomers = allCustomers
-            .filter(c => (Number(c.totalDue) || 0) > 0 && c.phone)
+            .filter(c => safeRound(Number(c.totalDue) || 0) >= 1 && !c.isArchived && !c.isDeleted && Boolean(c.phone && String(c.phone).trim()))
             .map(c => {
                 const recency = computeDaysInactive(c, activityMap, todayDbStr);
-                return { ...c, daysInactive: recency.daysInactive, dateSource: recency.dateSource };
+                return {
+                    ...c,
+                    daysInactive: recency.daysInactive,
+                    effectiveDate: recency.effectiveDate,
+                    dateSource: recency.dateSource
+                };
             })
             .sort((a, b) => (Number(b.totalDue) || 0) - (Number(a.totalDue) || 0));
-
-        Swal.close();
-
-        if (dueCustomers.length === 0) {
-            return Swal.fire({
-                title: 'কোনো বকেয়া পাওয়া যায়নি!',
-                text: 'বর্তমানে কোনো কাস্টমারের বকেয়া নেই বা মোবাইল নম্বর যুক্ত নেই।',
-                icon: 'info',
-                customClass: { popup: '!bg-slate-950 !text-white !rounded-3xl border border-slate-800 font-bn' }
-            });
-        }
 
         const shopName = settings?.shopName || "M/S. MAA-MOTOR'S";
         const todayStr = formatAppDate(todayDbStr);
         let activeMinDays = 0;
+
+        const sourceLabelMap = {
+            payment: 'সর্বশেষ পেমেন্ট',
+            txn: 'সর্বশেষ বিল/লেনদেন',
+            opening: 'খাতা খোলার তারিখ',
+            created: 'অ্যাকাউন্ট তৈরি',
+            none: 'তারিখ পাওয়া যায়নি'
+        };
 
         const buildRowsHtml = (minDays) => {
             const list = minDays > 0
@@ -54,23 +66,36 @@ export async function triggerBulkReminderFlow() {
                     .sort((a, b) => (b.daysInactive || 0) - (a.daysInactive || 0))
                 : dueCustomers;
 
+            const filteredCountEl = document.getElementById('bulk-filtered-count');
+            if (filteredCountEl) filteredCountEl.innerText = `${toBnDigits(list.length)} জন`;
+
             if (list.length === 0) {
-                return `<tr><td colspan="5" class="p-6 text-center text-xs text-slate-400 font-bold">গত ${toBnDigits(minDays)} দিন ধরে পেমেন্ট করেনি এমন কোনো বকেয়া কাস্টমার নেই।</td></tr>`;
+                return `<tr><td colspan="7" class="py-12 text-center text-sm text-slate-400 font-bold">গত ${toBnDigits(minDays)} দিন ধরে পেমেন্ট করেনি এমন কোনো বকেয়া কাস্টমার পাওয়া যায়নি।</td></tr>`;
             }
 
             return list.map((c, idx) => {
                 const isDefaultChecked = (minDays > 0 || idx < 10) ? 'checked' : '';
                 const acc = c.accountNo ? `(${c.accountNo})` : '';
                 const badge = renderInactiveBadge(c.daysInactive, c.dateSource);
+                const dateDisplay = c.effectiveDate ? formatAppDate(c.effectiveDate) : '-';
+                const sourceText = sourceLabelMap[c.dateSource] || '';
+
                 return `
-                    <tr class="border-b border-slate-800 hover:bg-slate-900/50 bulk-row" data-search="${escapeHTML((c.name + ' ' + (c.phone || '') + ' ' + (c.accountNo || '')).toLowerCase())}">
-                        <td class="p-2 text-center w-8">
-                            <input type="checkbox" class="bulk-cust-chk w-4 h-4 rounded cursor-pointer" data-id="${c.id}" data-due="${c.totalDue || 0}" ${isDefaultChecked}>
+                    <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors bulk-row" data-search="${escapeHTML((c.name + ' ' + (c.phone || '') + ' ' + (c.accountNo || '')).toLowerCase())}">
+                        <td class="py-2.5 px-3 text-center text-xs font-mono text-slate-500 w-12">${idx + 1}</td>
+                        <td class="py-2.5 px-3 text-center w-12">
+                            <input type="checkbox" class="bulk-cust-chk w-4 h-4 rounded cursor-pointer accent-amber-500" data-id="${c.id}" data-due="${c.totalDue || 0}" ${isDefaultChecked}>
                         </td>
-                        <td class="p-2 font-bold text-white text-xs">${escapeHTML(c.name)} <span class="text-amber-400 font-mono text-[11px]">${escapeHTML(acc)}</span></td>
-                        <td class="p-2 text-slate-300 text-xs font-mono">${escapeHTML(c.phone)}</td>
-                        <td class="p-2 text-center">${badge}</td>
-                        <td class="p-2 text-right font-black text-red-400 text-xs font-mono">৳ ${formatAmountWithComma(Math.abs(c.totalDue))}</td>
+                        <td class="py-2.5 px-3 font-bold text-white text-xs sm:text-sm whitespace-nowrap">
+                            ${escapeHTML(c.name)} <span class="text-amber-400 font-mono text-xs ml-1">${escapeHTML(acc)}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-300 text-xs font-mono whitespace-nowrap">${escapeHTML(c.phone)}</td>
+                        <td class="py-2.5 px-3 text-xs whitespace-nowrap">
+                            <div class="font-mono font-bold text-slate-200">${escapeHTML(dateDisplay)}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHTML(sourceText)}</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">${badge}</td>
+                        <td class="py-2.5 px-3 text-right font-black text-red-400 text-xs sm:text-sm font-mono whitespace-nowrap">৳ ${formatAmountWithComma(Math.abs(c.totalDue))}</td>
                     </tr>
                 `;
             }).join('');
@@ -80,6 +105,7 @@ export async function triggerBulkReminderFlow() {
             const checkedChks = document.querySelectorAll('.bulk-cust-chk:checked');
             let sum = 0;
             checkedChks.forEach(chk => { sum = safeRound(sum + Number(chk.dataset.due || 0)); });
+
             const badgeCount = document.getElementById('bulk-selected-count');
             const badgeSum = document.getElementById('bulk-selected-sum');
             if (badgeCount) badgeCount.innerText = `${toBnDigits(checkedChks.length)} জন`;
@@ -91,7 +117,7 @@ export async function triggerBulkReminderFlow() {
                 const sampleCust = firstId ? dueCustomers.find(c => c.id === firstId) : null;
                 const mode = document.querySelector('input[name="bulk_mode"]:checked')?.value || 'sms';
                 if (!sampleCust) {
-                    previewEl.innerText = 'প্রিভিউ দেখতে কমপক্ষে ১ জন কাস্টমার সিলেক্ট করুন।';
+                    previewEl.innerText = 'প্রিভিউ দেখতে তালিকা থেকে কমপক্ষে ১ জন কাস্টমার সিলেক্ট করুন।';
                 } else {
                     previewEl.innerText = mode === 'sms'
                         ? buildBulkSmsText(sampleCust, shopName, todayStr)
@@ -105,12 +131,13 @@ export async function triggerBulkReminderFlow() {
             document.querySelectorAll('.bulk-day-btn').forEach(btn => {
                 const d = Number(btn.dataset.days);
                 btn.className = d === activeMinDays
-                    ? 'bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500 text-slate-950 cursor-pointer transition-all'
-                    : 'bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer transition-all';
+                    ? 'bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-sm cursor-pointer transition-all'
+                    : 'bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700 cursor-pointer transition-all';
             });
             const tbody = document.getElementById('bulk-table-body');
             if (tbody) tbody.innerHTML = buildRowsHtml(activeMinDays);
             document.querySelectorAll('.bulk-cust-chk').forEach(chk => chk.addEventListener('change', updateSummaryAndPreview));
+
             const searchInp = document.getElementById('bulk-cust-search');
             if (searchInp && searchInp.value.trim()) {
                 const q = searchInp.value.toLowerCase().trim();
@@ -121,55 +148,85 @@ export async function triggerBulkReminderFlow() {
             updateSummaryAndPreview();
         };
 
-        const { value: options } = await Swal.fire({
-            title: '<div class="flex items-center justify-center gap-2 font-bn font-black text-xl text-amber-400"><i class="fa-solid fa-paper-plane text-2xl"></i><span>বাল্ক তাগাদা ও পেমেন্ট বিরতি প্যানেল</span></div>',
-            html: `
-                <div class="space-y-3 text-left font-bn p-1">
-                    <div class="flex items-center justify-between bg-red-500/10 border border-red-500/30 p-2.5 rounded-2xl">
+        container.innerHTML = `
+            <div class="space-y-5 font-bn pb-10">
+                <!-- Full-Page Header -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-3xl shadow-xl">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="window.navigate('customers')" class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
+                            <i class="fa-solid fa-arrow-left"></i><span>ফিরে যান</span>
+                        </button>
                         <div>
-                            <span class="text-[11px] text-slate-400 font-bold block">সিলেক্টেড কাস্টমার সংখ্যা</span>
-                            <span id="bulk-selected-count" class="text-base text-white font-black">০ জন</span>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-[11px] text-slate-400 font-bold block">মোট নির্বাচিত বকেয়া</span>
-                            <span id="bulk-selected-sum" class="text-base text-red-400 font-black font-mono">৳ ০</span>
-                        </div>
-                    </div>
-
-                    <!-- Days Inactive Filter Bar -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <span class="text-[11px] font-black text-amber-400"><i class="fa-solid fa-clock-rotate-left mr-1"></i>পেমেন্ট না করা দিন ফিল্টার:</span>
-                            <div class="flex items-center gap-1 flex-wrap">
-                                <button type="button" data-days="0" class="bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500 text-slate-950 cursor-pointer">সব (Top 10)</button>
-                                <button type="button" data-days="7" class="bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">৭+ দিন</button>
-                                <button type="button" data-days="14" class="bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">১৪+ দিন</button>
-                                <button type="button" data-days="30" class="bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">৩০+ দিন</button>
-                                <button type="button" data-days="60" class="bulk-day-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">৬০+ দিন</button>
-                                <input type="number" id="bulk-custom-days" min="1" max="999" placeholder="কাস্টম দিন" class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white font-bold outline-none focus:border-amber-500">
-                            </div>
+                            <h2 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-paper-plane text-amber-400"></i>
+                                <span>বাল্ক তাগাদা ও পেমেন্ট বিরতি প্যানেল</span>
+                            </h2>
+                            <p class="text-xs text-slate-400">কত দিন ধরে কোনো পেমেন্ট করেনি তা ফিল্টার করে একসাথে SMS বা WhatsApp তাগাদা পাঠান</p>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="bulk-cust-search" placeholder="কাস্টমার নাম, ফোন বা অ্যাকাউন্ট দিয়ে খুঁজুন..." class="w-full bg-slate-900 border border-slate-700 rounded-xl py-2 pl-8 pr-3 text-xs text-white outline-none focus:border-amber-500">
-                        </div>
-                        <button type="button" id="btn-bulk-toggle-all" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl shrink-0 cursor-pointer border border-slate-700">
-                            <i class="fa-solid fa-check-double mr-1 text-amber-400"></i> সব সিলেক্ট / আনচেক
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" id="btn-bulk-refresh" class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rotate text-blue-400"></i><span>ডাটা রিফ্রেশ</span>
+                        </button>
+                        <button type="button" id="btn-bulk-dispatch-top" class="h-10 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-paper-plane"></i><span>ব্যাচ ডিসপ্যাচ শুরু করুন</span>
                         </button>
                     </div>
+                </div>
 
-                    <div class="max-h-48 overflow-y-auto border border-slate-800 rounded-2xl bg-slate-900/60 custom-scrollbar">
+                <!-- 3 KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ফিল্টারকৃত বকেয়া কাস্টমার</span>
+                        <div id="bulk-filtered-count" class="text-xl font-black text-white mt-1">${toBnDigits(dueCustomers.length)} জন</div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-amber-500/30 p-4 rounded-2xl">
+                        <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">নির্বাচিত কাস্টমার (Checked)</span>
+                        <div id="bulk-selected-count" class="text-xl font-black text-amber-300 mt-1">০ জন</div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-red-500/30 p-4 rounded-2xl">
+                        <span class="text-[11px] font-bold text-red-400 uppercase tracking-wider">নির্বাচিত মোট বকেয়া</span>
+                        <div id="bulk-selected-sum" class="text-xl font-black text-red-400 font-mono mt-1">৳ ০</div>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Toolbar -->
+                <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-black text-amber-400 mr-1"><i class="fa-solid fa-clock-rotate-left mr-1"></i>পেমেন্ট বিরতি ফিল্টার:</span>
+                            <button type="button" data-days="0" class="bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 shadow-sm cursor-pointer">সব (Top 10)</button>
+                            <button type="button" data-days="7" class="bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700 cursor-pointer">৭+ দিন</button>
+                            <button type="button" data-days="14" class="bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700 cursor-pointer">১৪+ দিন</button>
+                            <button type="button" data-days="30" class="bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700 cursor-pointer">৩০+ দিন</button>
+                            <button type="button" data-days="60" class="bulk-day-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 hover:bg-slate-700 cursor-pointer">৬০+ দিন</button>
+                            <input type="number" id="bulk-custom-days" min="1" max="999" placeholder="কাস্টম দিন (যেমন: ২১)" class="w-40 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white font-bold outline-none focus:border-amber-500">
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <div class="relative flex-1 sm:w-64">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="bulk-cust-search" placeholder="নাম, ফোন বা অ্যাকাউন্ট খুঁজুন..." class="w-full bg-slate-950 border border-slate-700 rounded-xl py-1.5 pl-8 pr-3 text-xs text-white outline-none focus:border-amber-500">
+                            </div>
+                            <button type="button" id="btn-bulk-toggle-all" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl shrink-0 cursor-pointer border border-slate-700">
+                                <i class="fa-solid fa-check-double mr-1 text-amber-400"></i> সব সিলেক্ট / আনচেক
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full-Width Spacious Customer Table -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="overflow-x-auto max-h-[52vh] overflow-y-auto custom-scrollbar">
                         <table class="w-full text-left border-collapse">
-                            <thead class="bg-slate-950 sticky top-0 border-b border-slate-800 text-[11px] font-black text-slate-400 uppercase">
+                            <thead class="bg-slate-950 sticky top-0 z-10 border-b border-slate-800 text-[11px] font-black text-slate-400 uppercase">
                                 <tr>
-                                    <th class="p-2 text-center w-8"><i class="fa-solid fa-square-check text-xs"></i></th>
-                                    <th class="p-2">কাস্টমার নাম (A/C)</th>
-                                    <th class="p-2">মোবাইল</th>
-                                    <th class="p-2 text-center">পেমেন্ট বিরতি</th>
-                                    <th class="p-2 text-right">বকেয়া ৳</th>
+                                    <th class="py-3 px-3 text-center w-12">ক্রম</th>
+                                    <th class="py-3 px-3 text-center w-12"><i class="fa-solid fa-square-check text-xs"></i></th>
+                                    <th class="py-3 px-3">কাস্টমার নাম (A/C)</th>
+                                    <th class="py-3 px-3">মোবাইল</th>
+                                    <th class="py-3 px-3">সর্বশেষ পেমেন্ট / তারিখ</th>
+                                    <th class="py-3 px-3 text-center">পেমেন্ট বিরতি</th>
+                                    <th class="py-3 px-3 text-right">বকেয়া ৳</th>
                                 </tr>
                             </thead>
                             <tbody id="bulk-table-body">
@@ -177,24 +234,24 @@ export async function triggerBulkReminderFlow() {
                             </tbody>
                         </table>
                     </div>
+                </div>
 
-                    <!-- Live Single Preview -->
-                    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
-                        <div class="text-[10px] font-black text-cyan-400 uppercase tracking-wider mb-1"><i class="fa-solid fa-eye mr-1"></i>মেসেজ প্রিভিউ (প্রথম সিলেক্টেড কাস্টমার):</div>
-                        <div id="bulk-msg-preview" class="text-[11px] text-slate-200 leading-relaxed font-sans whitespace-pre-line"></div>
+                <!-- Live Preview & Dispatch Mode Card -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-slate-900/90 border border-slate-800 p-4 rounded-2xl shadow-xl">
+                    <div class="lg:col-span-7 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+                        <div class="text-[11px] font-black text-cyan-400 uppercase tracking-wider mb-1.5"><i class="fa-solid fa-eye mr-1.5"></i>মেসেজ প্রিভিউ (প্রথম সিলেক্টেড কাস্টমার):</div>
+                        <div id="bulk-msg-preview" class="text-xs text-slate-200 leading-relaxed font-sans whitespace-pre-line"></div>
                     </div>
-
-                    <div class="space-y-1.5 border-t border-slate-800 pt-2">
-                        <span class="text-xs font-black text-slate-300 block">ডিসপ্যাচ টাইপ সিলেক্ট করুন:</span>
+                    <div class="lg:col-span-5 flex flex-col justify-between gap-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+                            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
                                 <input type="radio" name="bulk_mode" value="sms" checked class="w-4 h-4 text-amber-500">
                                 <div>
                                     <div class="text-xs font-bold text-white"><i class="fa-solid fa-comment-sms text-amber-400 mr-1"></i> SMS API (BulkSMSBD)</div>
                                     <div class="text-[10px] text-slate-400">১-ক্লিকে অটো ব্যাকগ্রাউন্ড SMS</div>
                                 </div>
                             </label>
-                            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 cursor-pointer">
+                            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/40 cursor-pointer">
                                 <input type="radio" name="bulk_mode" value="whatsapp" class="w-4 h-4 text-emerald-500">
                                 <div>
                                     <div class="text-xs font-bold text-white"><i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i> WhatsApp Assistant</div>
@@ -202,79 +259,84 @@ export async function triggerBulkReminderFlow() {
                                 </div>
                             </label>
                         </div>
+                        <button type="button" id="btn-bulk-dispatch-bottom" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-paper-plane"></i><span>ব্যাচ ডিসপ্যাচ শুরু করুন</span>
+                        </button>
                     </div>
                 </div>
-            `,
-            showCloseButton: true,
-            showCancelButton: true,
-            confirmButtonText: '<i class="fa-solid fa-paper-plane mr-1.5"></i> ব্যাচ ডিসপ্যাচ শুরু করুন',
-            cancelButtonText: 'বাতিল (Cancel)',
-            customClass: {
-                popup: '!bg-slate-950 !text-white !rounded-3xl border border-amber-500/30 shadow-2xl font-bn max-w-3xl',
-                confirmButton: 'm3-btn-primary !bg-amber-600 hover:!bg-amber-500 !px-6 !py-2.5 rounded-xl font-bold',
-                cancelButton: 'm3-btn-tonal !bg-slate-800 hover:!bg-slate-700 !text-slate-300 !px-5 !py-2.5 rounded-xl font-bold'
-            },
-            didOpen: () => {
-                updateSummaryAndPreview();
-                document.querySelectorAll('.bulk-day-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const customInp = document.getElementById('bulk-custom-days');
-                        if (customInp) customInp.value = '';
-                        applyDaysFilter(Number(btn.dataset.days));
-                    });
-                });
-                const customDaysInp = document.getElementById('bulk-custom-days');
-                if (customDaysInp) {
-                    customDaysInp.addEventListener('input', (e) => {
-                        const val = parseInt(e.target.value, 10);
-                        applyDaysFilter(Number.isFinite(val) && val > 0 ? val : 0);
-                    });
-                }
-                const searchInp = document.getElementById('bulk-cust-search');
-                if (searchInp) {
-                    searchInp.addEventListener('input', (e) => {
-                        const q = e.target.value.toLowerCase().trim();
-                        document.querySelectorAll('.bulk-row').forEach(row => {
-                            row.style.display = (row.dataset.search || '').includes(q) ? '' : 'none';
-                        });
-                    });
-                }
-                const toggleBtn = document.getElementById('btn-bulk-toggle-all');
-                if (toggleBtn) {
-                    toggleBtn.addEventListener('click', () => {
-                        const visibleChks = Array.from(document.querySelectorAll('.bulk-row'))
-                            .filter(r => r.style.display !== 'none')
-                            .map(r => r.querySelector('.bulk-cust-chk'))
-                            .filter(Boolean);
-                        const anyUnchecked = visibleChks.some(c => !c.checked);
-                        visibleChks.forEach(c => { c.checked = anyUnchecked; });
-                        updateSummaryAndPreview();
-                    });
-                }
-                document.querySelectorAll('input[name="bulk_mode"]').forEach(r => r.addEventListener('change', updateSummaryAndPreview));
-                document.querySelectorAll('.bulk-cust-chk').forEach(chk => chk.addEventListener('change', updateSummaryAndPreview));
-            },
-            preConfirm: () => {
-                const mode = document.querySelector('input[name="bulk_mode"]:checked')?.value || 'sms';
-                const selectedIds = Array.from(document.querySelectorAll('.bulk-cust-chk:checked')).map(c => c.dataset.id);
-                if (selectedIds.length === 0) {
-                    Swal.showValidationMessage('কমপক্ষে ১ জন কাস্টমার সিলেক্ট করতে হবে!');
-                    return false;
-                }
-                return { mode, minDays: activeMinDays, selectedCustomers: dueCustomers.filter(c => selectedIds.includes(c.id)) };
-            }
+            </div>
+        `;
+
+        // Bind Events
+        updateSummaryAndPreview();
+
+        document.querySelectorAll('.bulk-day-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const customInp = document.getElementById('bulk-custom-days');
+                if (customInp) customInp.value = '';
+                applyDaysFilter(Number(btn.dataset.days));
+            });
         });
 
-        if (!options) return;
+        const customDaysInp = document.getElementById('bulk-custom-days');
+        if (customDaysInp) {
+            customDaysInp.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                applyDaysFilter(Number.isFinite(val) && val > 0 ? val : 0);
+            });
+        }
 
-        auditLog('BULK_REMINDER', 'Customers', options.mode, `${options.selectedCustomers.length} জন (ফিল্টার: ${options.minDays}+ দিন)`, { count: options.selectedCustomers.length, minDays: options.minDays });
+        const searchInp = document.getElementById('bulk-cust-search');
+        if (searchInp) {
+            searchInp.addEventListener('input', (e) => {
+                const q = e.target.value.toLowerCase().trim();
+                document.querySelectorAll('.bulk-row').forEach(row => {
+                    row.style.display = (row.dataset.search || '').includes(q) ? '' : 'none';
+                });
+            });
+        }
 
-        if (options.mode === 'sms') await startBulkSmsProcess(options.selectedCustomers, shopName, todayStr);
-        else await startBulkWhatsAppProcess(options.selectedCustomers, shopName, todayStr);
+        const toggleBtn = document.getElementById('btn-bulk-toggle-all');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                const visibleChks = Array.from(document.querySelectorAll('.bulk-row'))
+                    .filter(r => r.style.display !== 'none')
+                    .map(r => r.querySelector('.bulk-cust-chk'))
+                    .filter(Boolean);
+                const anyUnchecked = visibleChks.some(c => !c.checked);
+                visibleChks.forEach(c => { c.checked = anyUnchecked; });
+                updateSummaryAndPreview();
+            });
+        }
+
+        document.querySelectorAll('input[name="bulk_mode"]').forEach(r => r.addEventListener('change', updateSummaryAndPreview));
+        document.querySelectorAll('.bulk-cust-chk').forEach(chk => chk.addEventListener('change', updateSummaryAndPreview));
+
+        const refreshBtn = document.getElementById('btn-bulk-refresh');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => renderBulkReminderPage(container));
+        }
+
+        const handleDispatchClick = async () => {
+            const mode = document.querySelector('input[name="bulk_mode"]:checked')?.value || 'sms';
+            const selectedIds = Array.from(document.querySelectorAll('.bulk-cust-chk:checked')).map(c => c.dataset.id);
+            if (selectedIds.length === 0) {
+                showToast('কমপক্ষে ১ জন কাস্টমার সিলেক্ট করতে হবে!', 'warning');
+                return;
+            }
+            const selectedCustomers = dueCustomers.filter(c => selectedIds.includes(c.id));
+            auditLog('BULK_REMINDER', 'Customers', mode, `${selectedCustomers.length} জন (ফিল্টার: ${activeMinDays}+ দিন)`, { count: selectedCustomers.length, minDays: activeMinDays });
+
+            if (mode === 'sms') await startBulkSmsProcess(selectedCustomers, shopName, todayStr);
+            else await startBulkWhatsAppProcess(selectedCustomers, shopName, todayStr);
+        };
+
+        document.getElementById('btn-bulk-dispatch-top')?.addEventListener('click', handleDispatchClick);
+        document.getElementById('btn-bulk-dispatch-bottom')?.addEventListener('click', handleDispatchClick);
 
     } catch (e) {
-        console.error(e);
-        showToast('বাল্ক ডিসপ্যাচ প্রসেসিং এ ট্রুটি হয়েছে', 'error');
+        console.error('Bulk reminder page error:', e);
+        showToast('বাল্ক তাগাদা পেজ লোড করতে সমস্যা হয়েছে', 'error');
     }
 }
 

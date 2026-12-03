@@ -1,4 +1,5 @@
-import { formatAmountWithComma } from '../utils.js';
+import { formatAmountWithComma, toDBDate } from '../utils.js';
+import { calculateElapsedDays } from '../financial_summary/financial-summary-aging.js';
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
@@ -8,12 +9,12 @@ export function toBnDigits(val) {
 
 /**
  * Computes how many days have elapsed since the customer's last payment (or txn/opening fallback).
- * Follows the same Ground Truth Recency Law as financial-summary-aging.js.
+ * Uses calculateElapsedDays (UTC-exact) & toDBDate so DD/MM/YYYY and YYYY-MM-DD both work accurately.
  */
 export function computeDaysInactive(customer, activityMap, todayStr) {
     const act = (activityMap && activityMap[customer.id]) ? activityMap[customer.id] : {};
-    const lastPaymentDate = act.latestPaymentDate || (typeof customer.lastPaymentDate === 'string' && customer.lastPaymentDate ? customer.lastPaymentDate : null);
-    const lastTxnDate = act.latestTxnDate || (typeof customer.lastTxnDate === 'string' && customer.lastTxnDate ? customer.lastTxnDate : null);
+    const lastPaymentDate = act.latestPaymentDate || (typeof customer.lastPaymentDate === 'string' && customer.lastPaymentDate ? toDBDate(customer.lastPaymentDate.trim()) : null);
+    const lastTxnDate = act.latestTxnDate || (typeof customer.lastTxnDate === 'string' && customer.lastTxnDate ? toDBDate(customer.lastTxnDate.trim()) : null);
 
     let effectiveDate = '';
     let dateSource = 'none';
@@ -25,10 +26,10 @@ export function computeDaysInactive(customer, activityMap, todayStr) {
         effectiveDate = lastTxnDate;
         dateSource = 'txn';
     } else if (typeof customer.openingDate === 'string' && customer.openingDate) {
-        effectiveDate = customer.openingDate;
+        effectiveDate = toDBDate(customer.openingDate.trim());
         dateSource = 'opening';
     } else if (customer.createdAt) {
-        if (typeof customer.createdAt === 'string') effectiveDate = customer.createdAt.split('T')[0];
+        if (typeof customer.createdAt === 'string') effectiveDate = toDBDate(customer.createdAt.split('T')[0]);
         else if (customer.createdAt.toDate) effectiveDate = customer.createdAt.toDate().toISOString().split('T')[0];
         if (effectiveDate) dateSource = 'created';
     }
@@ -37,13 +38,7 @@ export function computeDaysInactive(customer, activityMap, todayStr) {
         return { daysInactive: null, effectiveDate: '', dateSource: 'none' };
     }
 
-    const dToday = new Date(todayStr);
-    const dEff = new Date(effectiveDate);
-    if (Number.isNaN(dToday.getTime()) || Number.isNaN(dEff.getTime())) {
-        return { daysInactive: null, effectiveDate, dateSource };
-    }
-
-    const diffDays = Math.max(0, Math.floor((dToday.getTime() - dEff.getTime()) / 86400000));
+    const diffDays = calculateElapsedDays(effectiveDate, todayStr);
     return { daysInactive: diffDays, effectiveDate, dateSource };
 }
 
