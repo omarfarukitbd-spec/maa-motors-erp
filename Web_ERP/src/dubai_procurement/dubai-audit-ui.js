@@ -620,8 +620,8 @@ async function onRollForwardClick(silent = false) {
     const isCurrentDateSaved = Boolean(currentAuditId || (targetDbDate && auditHistory.some(a => toDBDate(a.weekEndDate) === targetDbDate)));
 
     let latest = null;
-    if (!silent && isCurrentDateSaved && auditHistory.length > 0) {
-        // When user clicks Roll-Forward right after saving/loading an audit, roll forward from the latest saved audit (including today's!)
+    if (isCurrentDateSaved && auditHistory.length > 0) {
+        // Roll forward from the latest saved audit (including today's if today is already saved!)
         latest = auditHistory[0];
     } else if (targetDbDate && auditHistory.length > 0) {
         latest = auditHistory.find(a => toDBDate(a.weekEndDate) < targetDbDate);
@@ -644,7 +644,7 @@ async function onRollForwardClick(silent = false) {
 
     clearNewWeekFields();
 
-    if ((!curDateVal || (!silent && isCurrentDateSaved)) && latest.weekEndDate) {
+    if ((!curDateVal || isCurrentDateSaved) && latest.weekEndDate) {
         const nextDb = advanceDateByDays(latest.weekEndDate, 7);
         if (nextDb) {
             const nextDateStr = formatAppDate(nextDb);
