@@ -27,6 +27,7 @@ import {
 
 let currentAuditId = null;
 let hasAutoLoadedDb = false;
+let isSavingAudit = false;
 let auditHistory = [];
 let dynamicHoldings = [
     { desc: 'আলতাফ জাবেদ', amount: 0, op: '-' }
@@ -251,7 +252,14 @@ function setupActionButtons() {
             if (existing && existing.id !== currentAuditId) {
                 showToast(`${formatAppDate(dbVal)} তারিখের সংরক্ষিত অডিট পাওয়া গেছে, লোড হচ্ছে...`, 'info');
                 window.loadDubaiAuditHistory(existing.id);
-            } else if (!existing && !currentAuditId) {
+            } else if (!existing) {
+                if (currentAuditId) {
+                    currentAuditId = null;
+                    clearNewWeekFields();
+                    dynamicHoldings = [{ desc: 'আলতাফ জাবেদ', amount: 0, op: '-' }];
+                    renderDynamicHoldings();
+                    DubaiMemoModal.setMemos([]);
+                }
                 applyBaselineForDate(dbVal);
             }
             updateLiveWaterfall();
@@ -499,15 +507,22 @@ window.handleMemoRangeChange = function() {
             badgeEl.textContent = `শুরু: ${startVal}`;
         }
         if (descEl) descEl.value = `মেমো নং: ${startVal} থেকে...`;
+        setInp('modal-memo-start', startVal);
+        setInp('modal-memo-end', '');
     } else if (!isNaN(startVal) && !isNaN(endVal) && endVal < startVal) {
         if (badgeEl) {
             badgeEl.className = 'px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 text-[10px] font-bold whitespace-nowrap';
             badgeEl.textContent = 'ভুল রেঞ্জ';
         }
         if (descEl) descEl.value = 'মেমো নং: ভুল ক্রম';
-    } else if (badgeEl) {
-        badgeEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-bold whitespace-nowrap';
-        badgeEl.textContent = '০টি মেমো';
+    } else {
+        if (badgeEl) {
+            badgeEl.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-bold whitespace-nowrap';
+            badgeEl.textContent = '০টি মেমো';
+        }
+        if (descEl) descEl.value = '';
+        setInp('modal-memo-start', '');
+        setInp('modal-memo-end', '');
     }
 };
 
@@ -518,6 +533,13 @@ window.openDubaiMemoDetailsModal = function() {
         setInp('modal-memo-start', startVal);
         setInp('modal-memo-end', endVal);
         DubaiMemoModal.generateMemos();
+    } else if (!isNaN(startVal)) {
+        setInp('modal-memo-start', startVal);
+        setInp('modal-memo-end', '');
+        const curMemos = DubaiMemoModal.getMemos();
+        if (curMemos.length > 0 && String(curMemos[0].memoNo) !== String(startVal)) {
+            DubaiMemoModal.setMemos([]);
+        }
     }
     DubaiMemoModal.toggle(true);
 };
@@ -578,18 +600,34 @@ window.removeDubaiHoldingRow = async function(idx) {
     }
 };
 
+function advanceDateByDays(dbDateStr, days = 7) {
+    try {
+        const parts = String(toDBDate(dbDateStr)).split('-');
+        if (parts.length !== 3) return '';
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    } catch (e) {
+        console.error('Date advance error:', e);
+        return '';
+    }
+}
+
 // --- Actions & History Handlers ---
 async function onRollForwardClick(silent = false) {
     const curDateVal = getTxt('dubai-week-date');
     const targetDbDate = curDateVal ? toDBDate(curDateVal) : null;
     const consId = auditActiveConsignment?.id || 'CONSIGNMENT-01';
+    const isCurrentDateSaved = Boolean(currentAuditId || (targetDbDate && auditHistory.some(a => toDBDate(a.weekEndDate) === targetDbDate)));
 
     let latest = null;
-    if (targetDbDate && auditHistory.length > 0) {
+    if (!silent && isCurrentDateSaved && auditHistory.length > 0) {
+        // When user clicks Roll-Forward right after saving/loading an audit, roll forward from the latest saved audit (including today's!)
+        latest = auditHistory[0];
+    } else if (targetDbDate && auditHistory.length > 0) {
         latest = auditHistory.find(a => toDBDate(a.weekEndDate) < targetDbDate);
     }
     if (!latest) {
-        latest = await DubaiActions.rollForward(targetDbDate, consId);
+        latest = await DubaiActions.rollForward(isCurrentDateSaved ? null : targetDbDate, consId);
     }
     if (!latest) return;
     currentAuditId = null;
@@ -606,18 +644,13 @@ async function onRollForwardClick(silent = false) {
 
     clearNewWeekFields();
 
-    if (!curDateVal && latest.weekEndDate) {
-        try {
-            const parts = String(toDBDate(latest.weekEndDate)).split('-');
-            if (parts.length === 3) {
-                const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + 7);
-                const nextDateStr = formatAppDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
-                setInp('dubai-week-date', nextDateStr);
-                const fp = document.getElementById('dubai-week-date')?._flatpickr;
-                if (fp) fp.setDate(nextDateStr, false);
-            }
-        } catch (e) {
-            console.error('Date advance error:', e);
+    if ((!curDateVal || (!silent && isCurrentDateSaved)) && latest.weekEndDate) {
+        const nextDb = advanceDateByDays(latest.weekEndDate, 7);
+        if (nextDb) {
+            const nextDateStr = formatAppDate(nextDb);
+            setInp('dubai-week-date', nextDateStr);
+            const fp = document.getElementById('dubai-week-date')?._flatpickr;
+            if (fp) fp.setDate(nextDateStr, false);
         }
     }
 
@@ -634,20 +667,46 @@ async function onRollForwardClick(silent = false) {
     renderDynamicHoldings();
     DubaiMemoModal.setMemos([]);
     updateLiveWaterfall();
-    if (!silent) showToast(`পূর্ববর্তী অডিট (${formatAppDate(latest.weekEndDate)}) থেকে ব্যালেন্স লক করা হয়েছে। নতুন সপ্তাহের ডাটা ফাঁকা রাখা হয়েছে।`, 'success');
+    if (!silent) showToast(`পূর্ববর্তী অডিট (${formatAppDate(latest.weekEndDate)}) থেকে ব্যালেন্স ও পরবর্তী মেমো লক করা হয়েছে।`, 'success');
 }
 
 async function onSaveAuditClick() {
+    if (isSavingAudit) return;
     if (!ensureOnline('দুবাই সাপ্তাহিক অডিট সংরক্ষণ')) return;
     if (currentAuditId) {
         const pinOk = await promptSecurityPin('সংরক্ষিত অডিট সংশোধন ও পুনরায় সংরক্ষণ');
         if (!pinOk) return;
     }
-    const payload = buildCurrentAuditObject();
-    if (currentAuditId) payload.id = currentAuditId;
-    const memos = DubaiMemoModal.getMemos();
-    const savedId = await DubaiActions.saveAudit(payload, memos);
-    if (savedId) currentAuditId = savedId;
+
+    isSavingAudit = true;
+    const saveBtns = ['btn-dubai-save', 'btn-dubai-save-bottom'].map(id => document.getElementById(id)).filter(Boolean);
+    const origHtmls = saveBtns.map(b => b.innerHTML);
+    saveBtns.forEach(b => {
+        b.disabled = true;
+        b.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>সংরক্ষণ হচ্ছে...';
+    });
+
+    try {
+        window.handleMemoRangeChange?.();
+        const payload = buildCurrentAuditObject();
+        if (currentAuditId) payload.id = currentAuditId;
+        const memos = DubaiMemoModal.getMemos();
+        const savedId = await DubaiActions.saveAudit(payload, memos);
+        if (savedId) {
+            currentAuditId = savedId;
+            if (payload.memoRangeEnd) {
+                const nextMemo = parseInt(payload.memoRangeEnd, 10) + 1;
+                const startInp = document.getElementById('memo-range-start');
+                if (startInp && !isNaN(nextMemo)) startInp.placeholder = String(nextMemo);
+            }
+        }
+    } finally {
+        isSavingAudit = false;
+        saveBtns.forEach((b, idx) => {
+            b.disabled = false;
+            b.innerHTML = origHtmls[idx];
+        });
+    }
 }
 
 function onPrintAuditClick() {
@@ -736,14 +795,20 @@ async function onNewAuditClick() {
         if (!confirmed) return;
     }
     currentAuditId = null;
-    const todayStr = getTodayLocalDateString();
-    setInp('dubai-week-date', todayStr);
+    const todayDb = toDBDate(getTodayLocalDateString());
+    const latestAudit = auditHistory.length > 0 ? auditHistory[0] : null;
+    let targetNewDb = todayDb;
+    if (latestAudit && toDBDate(latestAudit.weekEndDate) >= todayDb) {
+        targetNewDb = advanceDateByDays(latestAudit.weekEndDate, 7) || todayDb;
+    }
+    const targetDisplayDate = formatAppDate(targetNewDb);
+    setInp('dubai-week-date', targetDisplayDate);
     const fp = document.getElementById('dubai-week-date')?._flatpickr;
-    if (fp) fp.setDate(todayStr, false);
+    if (fp) fp.setDate(targetDisplayDate, false);
 
     ['dubai-audit-note', 'memo-range-start', 'memo-range-end', 'desc-memos'].forEach(id => setInp(id, ''));
     clearNewWeekFields();
-    applyBaselineForDate(toDBDate(todayStr));
+    applyBaselineForDate(targetNewDb);
 
     const badgeEl = document.getElementById('memo-auto-count-badge');
     if (badgeEl) badgeEl.textContent = '০টি মেমো';
