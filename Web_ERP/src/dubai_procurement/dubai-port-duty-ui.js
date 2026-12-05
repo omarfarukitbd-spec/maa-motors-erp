@@ -41,6 +41,10 @@ export function initDubaiPortDutyModule(container) {
     if (!container) return;
 
     activeListenersConsId = null;
+    editingBillId = null;
+    portDutyBillsList = [];
+    activeConsignment = null;
+    consignmentsList = [];
     DubaiPortDutyDAO.seedInitialDataIfNeeded().catch(e => console.error('Port duty seed error:', e));
 
     renderPortDutyView(container);
@@ -51,6 +55,10 @@ export function initDubaiPortDutyModule(container) {
 
 export function cleanupDubaiPortDuty() {
     activeListenersConsId = null;
+    editingBillId = null;
+    portDutyBillsList = [];
+    activeConsignment = null;
+    consignmentsList = [];
     if (unsubscribePortDuty) {
         unsubscribePortDuty();
         unsubscribePortDuty = null;
@@ -80,8 +88,6 @@ function setupPortDutyListeners() {
             listenToActiveConsignmentData();
         }
     });
-
-    listenToActiveConsignmentData();
 }
 
 function listenToActiveConsignmentData() {
@@ -89,8 +95,12 @@ function listenToActiveConsignmentData() {
 
     const consId = activeConsignment?.id || 'CONSIGNMENT-01';
     activeListenersConsId = consId;
+    portDutyBillsList = [];
+    renderPortDutyTable();
+    updatePortDutyKpis();
 
     unsubscribePortDuty = DubaiPortDutyDAO.listenPortDutyBills(consId, items => {
+        if (consId !== activeListenersConsId) return;
         portDutyBillsList = items;
         renderPortDutyTable();
         updatePortDutyKpis();
@@ -306,7 +316,11 @@ function updateConsignmentUI() {
         showSelector: true,
         onConsignmentChange: (selectedId) => {
             activeConsignment = consignmentsList.find(c => c.id === selectedId) || activeConsignment;
+            portDutyBillsList = [];
+            resetPortDutyForm();
             updateConsignmentUI();
+            renderPortDutyTable();
+            updatePortDutyKpis();
             listenToActiveConsignmentData();
         }
     });
@@ -453,11 +467,11 @@ function renderPortDutyTable() {
         if (!item) return;
         editingBillId = id;
         const dateInp = document.getElementById('port-input-date');
-        const appDt = formatAppDate(item.date);
+        const dbDt = toDBDate(item.date);
         if (dateInp) {
-            dateInp.value = appDt;
+            dateInp.value = dbDt;
             if (dateInp._flatpickr) {
-                dateInp._flatpickr.setDate(appDt, false);
+                dateInp._flatpickr.setDate(dbDt, false);
             }
         }
         document.getElementById('port-input-cont-no').value = item.containerNo || '';
@@ -550,7 +564,7 @@ function resetPortDutyForm() {
     editingBillId = null;
     document.getElementById('form-port-duty')?.reset();
     const dateInp = document.getElementById('port-input-date');
-    const todayStr = getTodayLocalDateString();
+    const todayStr = toDBDate(getTodayLocalDateString());
     if (dateInp) {
         dateInp.value = todayStr;
         if (dateInp._flatpickr) {

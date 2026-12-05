@@ -40,6 +40,10 @@ export function initDubaiRemittanceModule(container) {
     if (!container) return;
 
     activeListenersConsId = null;
+    editingRemittanceId = null;
+    remittancesList = [];
+    activeConsignment = null;
+    consignmentsList = [];
     // Seed initial data if first time
     DubaiRemittanceDAO.seedInitialDataIfNeeded().catch(e => console.error('Seed error:', e));
 
@@ -51,6 +55,10 @@ export function initDubaiRemittanceModule(container) {
 
 export function cleanupDubaiRemittance() {
     activeListenersConsId = null;
+    editingRemittanceId = null;
+    remittancesList = [];
+    activeConsignment = null;
+    consignmentsList = [];
     if (unsubscribeRemittances) {
         unsubscribeRemittances();
         unsubscribeRemittances = null;
@@ -90,7 +98,11 @@ function listenToActiveRemittances() {
 
     const consId = activeConsignment?.id || 'CONSIGNMENT-01';
     activeListenersConsId = consId;
+    remittancesList = [];
+    renderRemittanceTable();
+    updateRemittanceKpis();
     unsubscribeRemittances = DubaiRemittanceDAO.listenRemittances(consId, items => {
+        if (consId !== activeListenersConsId) return;
         remittancesList = items;
         renderRemittanceTable();
         updateRemittanceKpis();
@@ -337,7 +349,11 @@ function updateConsignmentUI() {
         showSelector: true,
         onConsignmentChange: (selectedId) => {
             activeConsignment = consignmentsList.find(c => c.id === selectedId) || activeConsignment;
+            remittancesList = [];
+            resetRemittanceForm();
             updateConsignmentUI();
+            renderRemittanceTable();
+            updateRemittanceKpis();
             listenToActiveRemittances();
         }
     });
@@ -559,11 +575,11 @@ function renderRemittanceTable() {
         if (!pinOk) return;
         editingRemittanceId = id;
         const dateInp = document.getElementById('rem-input-date');
-        const appDt = formatAppDate(item.date);
+        const dbDt = toDBDate(item.date);
         if (dateInp) {
-            dateInp.value = appDt;
+            dateInp.value = dbDt;
             if (dateInp._flatpickr) {
-                dateInp._flatpickr.setDate(appDt, false);
+                dateInp._flatpickr.setDate(dbDt, false);
             }
         }
         document.getElementById('rem-input-via').value = item.via || '';
@@ -641,7 +657,7 @@ function resetRemittanceForm() {
     editingRemittanceId = null;
     document.getElementById('form-remittance')?.reset();
     const dateInp = document.getElementById('rem-input-date');
-    const todayStr = getTodayLocalDateString();
+    const todayStr = toDBDate(getTodayLocalDateString());
     if (dateInp) {
         dateInp.value = todayStr;
         if (dateInp._flatpickr) {

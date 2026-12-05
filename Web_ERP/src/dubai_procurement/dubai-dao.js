@@ -9,7 +9,6 @@ import { archiveNothiDocToRecycleBin, logNothiMutation } from './dubai-nothi-hel
 
 const AUDITS_COLLECTION = 'dubai_weekly_audits';
 const MEMOS_COLLECTION = 'dubai_memos';
-const REMITTANCES_COLLECTION = 'dubai_remittances';
 const EXPENSES_COLLECTION = 'dubai_expenses';
 
 async function commitDeletesInChunks(docRefs = []) {
@@ -102,12 +101,13 @@ export const DubaiDAO = {
         try {
             const isUpdate = Boolean(auditData.id);
             const normalizedWeekDate = toDBDate(auditData.weekEndDate);
-            const auditId = auditData.id || `AUDIT-${normalizedWeekDate || Date.now()}`;
+            const consignmentId = auditData.consignmentId || 'CONSIGNMENT-01';
+            const auditId = auditData.id || `AUDIT-${consignmentId}-${normalizedWeekDate || Date.now()}`;
             const docRef = db.collection(AUDITS_COLLECTION).doc(auditId);
             const payload = {
                 ...auditData,
                 id: auditId,
-                consignmentId: auditData.consignmentId || 'CONSIGNMENT-01',
+                consignmentId,
                 weekEndDate: normalizedWeekDate,
                 messBalance: safeRound(parseAmount(auditData.messBalance || 0)),
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -142,9 +142,8 @@ export const DubaiDAO = {
                 if (snap.exists) dataToArchive = { id: snap.id, ...snap.data() };
             }
 
-            const [memosSnap, remSnap, expSnap] = await Promise.all([
+            const [memosSnap, expSnap] = await Promise.all([
                 db.collection(MEMOS_COLLECTION).where('auditId', '==', auditId).get(),
-                db.collection(REMITTANCES_COLLECTION).where('auditId', '==', auditId).get(),
                 db.collection(EXPENSES_COLLECTION).where('auditId', '==', auditId).get()
             ]);
 
@@ -164,7 +163,6 @@ export const DubaiDAO = {
 
             const refsToDelete = [];
             memosSnap.forEach(doc => refsToDelete.push(doc.ref));
-            remSnap.forEach(doc => refsToDelete.push(doc.ref));
             expSnap.forEach(doc => refsToDelete.push(doc.ref));
             await commitDeletesInChunks(refsToDelete);
 

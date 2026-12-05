@@ -131,7 +131,6 @@ function renderDubaiAuditView(container) {
     renderDynamicHoldings();
     window.handleMemoRangeChange();
     updateLiveWaterfall();
-    listenToHistory();
 }
 
 function renderAuditBannerSlot() {
@@ -146,11 +145,15 @@ function renderAuditBannerSlot() {
             auditActiveConsignment = auditConsignments.find(c => c.id === selectedId) || auditActiveConsignment;
             currentAuditId = null;
             hasAutoLoadedDb = false;
+            auditHistory = [];
+            renderDubaiHistoryTable('dubai-history-tbody', auditHistory);
             clearNewWeekFields();
             ['dubai-prev-rem-input', 'dubai-prev-pur-input', 'dubai-prev-exp-input', 'memo-range-start', 'memo-range-end', 'desc-memos'].forEach(id => setInp(id, ''));
+            setPrevBaselineLockState(false);
             dynamicHoldings = [{ desc: 'আলতাফ জাবেদ', amount: 0, op: '-' }];
             DubaiMemoModal.setMemos([]);
             renderDynamicHoldings();
+            window.handleMemoRangeChange?.();
             updateLiveWaterfall();
             renderAuditBannerSlot();
             listenToHistory();
@@ -244,21 +247,33 @@ function setupActionButtons() {
 
     const dateInp = document.getElementById('dubai-week-date');
     if (dateInp) {
-        const handleDateChange = () => {
+        dateInp.dataset.lastDbDate = dateInp.value ? toDBDate(dateInp.value) : '';
+        const handleDateChange = async () => {
             const val = dateInp.value;
             if (!val) return;
             const dbVal = toDBDate(val);
+            if (dbVal === dateInp.dataset.lastDbDate) return;
+            dateInp.dataset.lastDbDate = dbVal;
+
             const existing = auditHistory.find(a => toDBDate(a.weekEndDate) === dbVal);
             if (existing && existing.id !== currentAuditId) {
-                showToast(`${formatAppDate(dbVal)} তারিখের সংরক্ষিত অডিট পাওয়া গেছে, লোড হচ্ছে...`, 'info');
-                window.loadDubaiAuditHistory(existing.id);
+                const confirmed = await confirmNothiAction({
+                    title: 'সংরক্ষিত অডিট লোড করবেন?',
+                    text: `${formatAppDate(dbVal)} তারিখের একটি সংরক্ষিত অডিট পাওয়া গেছে। সেটি লোড করলে বর্তমান ফরমের তথ্য প্রতিস্থাপিত হবে।`,
+                    confirmButtonText: 'হ্যাঁ, লোড করুন',
+                    cancelButtonText: 'না, বর্তমান তথ্য রাখুন',
+                    confirmButtonColor: '#0284c7'
+                });
+                if (confirmed) {
+                    await window.loadDubaiAuditHistory(existing.id);
+                    return;
+                }
+                if (currentAuditId) {
+                    currentAuditId = null;
+                }
             } else if (!existing) {
                 if (currentAuditId) {
                     currentAuditId = null;
-                    clearNewWeekFields();
-                    dynamicHoldings = [{ desc: 'আলতাফ জাবেদ', amount: 0, op: '-' }];
-                    renderDynamicHoldings();
-                    DubaiMemoModal.setMemos([]);
                 }
                 applyBaselineForDate(dbVal);
             }
@@ -266,12 +281,30 @@ function setupActionButtons() {
         };
 
         dateInp.addEventListener('change', handleDateChange);
-        dateInp.addEventListener('blur', handleDateChange);
-        setTimeout(() => {
-            if (dateInp._flatpickr && Array.isArray(dateInp._flatpickr.config?.onChange)) {
-                dateInp._flatpickr.config.onChange.push(handleDateChange);
+    }
+}
+
+function setPrevBaselineLockState(locked) {
+    ['dubai-prev-rem-input', 'dubai-prev-pur-input', 'dubai-prev-exp-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.readOnly = locked;
+            el.classList.toggle('cursor-default', locked);
+            if (locked) {
+                el.classList.remove('bg-slate-900', 'border-sky-500');
             }
-        }, 150);
+        }
+    });
+}
+
+function resyncBaselineType(type) {
+    const [, cId, rId] = AUDIT_FIELD_MAP[type] || [];
+    const rText = document.getElementById(rId)?.value?.trim();
+    const cText = document.getElementById(cId)?.value?.trim();
+    if (rText && getVal(rId) > 0) {
+        window.handleRunningChange(type);
+    } else if (cText) {
+        window.handleCumChange(type);
     }
 }
 
@@ -287,26 +320,35 @@ function applyBaselineForDate(targetDbDate) {
         setInp('dubai-prev-pur-input', formatAmountWithComma(prevPur));
         setInp('dubai-prev-exp-input', formatAmountWithComma(prevExp));
 
-        ['dubai-prev-rem-input', 'dubai-prev-pur-input', 'dubai-prev-exp-input'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.readOnly = true;
-        });
+        setPrevBaselineLockState(true);
 
         if (prevAudit.memoRangeEnd) {
             const nextStart = parseInt(prevAudit.memoRangeEnd, 10) + 1;
             if (!isNaN(nextStart)) {
                 setInp('memo-range-start', nextStart);
+                window.handleMemoRangeChange?.();
+            } else if (DubaiMemoModal.getMemos().length === 0 && !getTxt('memo-range-end')) {
+                setInp('memo-range-start', '');
                 setInp('memo-range-end', '');
                 window.handleMemoRangeChange?.();
             }
+        } else if (DubaiMemoModal.getMemos().length === 0 && !getTxt('memo-range-end')) {
+            setInp('memo-range-start', '');
+            setInp('memo-range-end', '');
+            window.handleMemoRangeChange?.();
         }
     } else {
         ['dubai-prev-rem-input', 'dubai-prev-pur-input', 'dubai-prev-exp-input'].forEach(id => {
             setInp(id, '0');
-            const el = document.getElementById(id);
-            if (el) el.readOnly = false;
         });
+        setPrevBaselineLockState(false);
+        if (DubaiMemoModal.getMemos().length === 0 && !getTxt('memo-range-end')) {
+            setInp('memo-range-start', '');
+            setInp('memo-range-end', '');
+            window.handleMemoRangeChange?.();
+        }
     }
+    ['sent', 'purchase', 'expense'].forEach(resyncBaselineType);
     updateLiveWaterfall();
 }
 
@@ -638,19 +680,19 @@ async function onRollForwardClick(silent = false) {
 
     [['dubai-prev-rem-input', prevRem], ['dubai-prev-pur-input', prevPur], ['dubai-prev-exp-input', prevExp]].forEach(([id, v]) => {
         setInp(id, formatAmountWithComma(v));
-        const el = document.getElementById(id);
-        if (el) el.readOnly = true;
     });
+    setPrevBaselineLockState(true);
 
     clearNewWeekFields();
 
     if ((!curDateVal || isCurrentDateSaved) && latest.weekEndDate) {
         const nextDb = advanceDateByDays(latest.weekEndDate, 7);
         if (nextDb) {
-            const nextDateStr = formatAppDate(nextDb);
-            setInp('dubai-week-date', nextDateStr);
-            const fp = document.getElementById('dubai-week-date')?._flatpickr;
-            if (fp) fp.setDate(nextDateStr, false);
+            setInp('dubai-week-date', nextDb);
+            const dateEl = document.getElementById('dubai-week-date');
+            if (dateEl) dateEl.dataset.lastDbDate = nextDb;
+            const fp = dateEl?._flatpickr;
+            if (fp) fp.setDate(nextDb, false);
         }
     }
 
@@ -660,7 +702,15 @@ async function onRollForwardClick(silent = false) {
             setInp('memo-range-start', nextStart);
             setInp('memo-range-end', '');
             window.handleMemoRangeChange?.();
+        } else {
+            setInp('memo-range-start', '');
+            setInp('memo-range-end', '');
+            window.handleMemoRangeChange?.();
         }
+    } else {
+        setInp('memo-range-start', '');
+        setInp('memo-range-end', '');
+        window.handleMemoRangeChange?.();
     }
 
     dynamicHoldings = [{ desc: 'আলতাফ জাবেদ', amount: 0, op: '-' }];
@@ -801,10 +851,11 @@ async function onNewAuditClick() {
     if (latestAudit && toDBDate(latestAudit.weekEndDate) >= todayDb) {
         targetNewDb = advanceDateByDays(latestAudit.weekEndDate, 7) || todayDb;
     }
-    const targetDisplayDate = formatAppDate(targetNewDb);
-    setInp('dubai-week-date', targetDisplayDate);
-    const fp = document.getElementById('dubai-week-date')?._flatpickr;
-    if (fp) fp.setDate(targetDisplayDate, false);
+    setInp('dubai-week-date', targetNewDb);
+    const dateEl = document.getElementById('dubai-week-date');
+    if (dateEl) dateEl.dataset.lastDbDate = targetNewDb;
+    const fp = dateEl?._flatpickr;
+    if (fp) fp.setDate(targetNewDb, false);
 
     ['dubai-audit-note', 'memo-range-start', 'memo-range-end', 'desc-memos'].forEach(id => setInp(id, ''));
     clearNewWeekFields();
@@ -823,6 +874,7 @@ function listenToHistory() {
     const consId = auditActiveConsignment?.id || 'CONSIGNMENT-01';
     activeAuditListenersConsId = consId;
     DubaiActions.listenAudits(audits => {
+        if (consId !== activeAuditListenersConsId) return;
         auditHistory = audits;
         renderDubaiHistoryTable('dubai-history-tbody', auditHistory);
         if (!hasAutoLoadedDb && !currentAuditId && audits.length > 0) {
@@ -839,10 +891,13 @@ window.loadDubaiAuditHistory = async function(id) {
 
     currentAuditId = audit.id;
     setInp('dubai-container-no', audit.containerNo || 'CT-2026-DXB-01');
-    const formattedDate = formatAppDate(audit.weekEndDate);
-    setInp('dubai-week-date', formattedDate);
-    const fp = document.getElementById('dubai-week-date')?._flatpickr;
-    if (fp) fp.setDate(formattedDate, false);
+    const dbDate = toDBDate(audit.weekEndDate);
+    const formattedDate = formatAppDate(dbDate);
+    setInp('dubai-week-date', dbDate);
+    const dateEl = document.getElementById('dubai-week-date');
+    if (dateEl) dateEl.dataset.lastDbDate = dbDate;
+    const fp = dateEl?._flatpickr;
+    if (fp) fp.setDate(dbDate, false);
     setInp('dubai-audit-note', audit.note || '');
 
     if (audit.descriptions) {
@@ -868,6 +923,7 @@ window.loadDubaiAuditHistory = async function(id) {
      ['input-running-sent', audit.weeklyRemittanceTotal], ['input-running-purchase', audit.weeklyPurchaseTotal], ['input-running-expense', audit.weeklyExpenseTotal],
      ['val-market-ad', audit.marketAdvance], ['val-cash-in-hand', audit.cashInHand], ['val-mess-balance', audit.messBalance]
     ].forEach(([id, val]) => setInp(id, formatAmountWithComma(val || 0)));
+    setPrevBaselineLockState(true);
 
     dynamicHoldings = Array.isArray(audit.personalHoldings) && audit.personalHoldings.length > 0
         ? audit.personalHoldings.map(h => ({

@@ -73,9 +73,12 @@ export function normalizeAndSyncDate(altInput) {
 
     if (!raw) {
         if (origInput) {
+            const prevVal = origInput.value;
             origInput.value = '';
             if (origInput._flatpickr) origInput._flatpickr.clear();
-            origInput.dispatchEvent(new Event('change', { bubbles: true }));
+            if (prevVal !== '') {
+                origInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
         return;
     }
@@ -110,13 +113,16 @@ export function normalizeAndSyncDate(altInput) {
 
     const isoStr = `${year}-${month}-${day}`;
     if (origInput) {
+        const prevVal = origInput.value;
         origInput.value = isoStr;
         if (origInput._flatpickr) {
             _isInternalFlatpickrChange = true;
             origInput._flatpickr.setDate(isoStr, false);
             _isInternalFlatpickrChange = false;
         }
-        origInput.dispatchEvent(new Event('change', { bubbles: true }));
+        if (prevVal !== isoStr) {
+            origInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
     }
 }
 
@@ -306,13 +312,16 @@ function handleDateAutoMask(e) {
         const isoStr = `${year}-${month}-${day}`;
         if (!isNaN(new Date(isoStr).getTime()) && input._parentOriginalInput) {
             const origInput = input._parentOriginalInput;
+            const prevVal = origInput.value;
             origInput.value = isoStr;
             if (origInput._flatpickr) {
                 _isInternalFlatpickrChange = true;
                 origInput._flatpickr.setDate(isoStr, false);
                 _isInternalFlatpickrChange = false;
             }
-            origInput.dispatchEvent(new Event('change', { bubbles: true }));
+            if (prevVal !== isoStr) {
+                origInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
     }
 }

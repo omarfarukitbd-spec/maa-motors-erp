@@ -76,7 +76,7 @@ export function calcWeightedRate(totalBDT, totalAED) {
  */
 export function calculateConsignmentSummary(consignment, entries = []) {
     const isRolloverConsignment = Boolean(consignment?.openingBalance);
-    const isConsignmentOne = !isRolloverConsignment && (!consignment?.id || consignment.id === 'CONSIGNMENT-01');
+    const isConsignmentOne = !isRolloverConsignment && consignment?.id === 'CONSIGNMENT-01';
 
     let s1Aed = 0;
     let s1Bdt = 0;

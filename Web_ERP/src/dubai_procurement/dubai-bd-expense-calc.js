@@ -28,7 +28,7 @@ export const DEFAULT_BD_BF = {
  * @returns {Object}
  */
 export function calculateBDExpenseSummary(consignment, expenses = []) {
-    const isConsignmentOne = !consignment?.id || consignment.id === 'CONSIGNMENT-01';
+    const isConsignmentOne = consignment?.id === 'CONSIGNMENT-01';
     const rawBf = consignment?.initialBfAmount ?? (isConsignmentOne ? DEFAULT_BD_BF.amount : 0);
     const bfAmount = safeRound(Number(rawBf) || 0);
     

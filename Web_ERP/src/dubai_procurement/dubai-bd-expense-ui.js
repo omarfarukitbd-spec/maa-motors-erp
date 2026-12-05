@@ -41,6 +41,10 @@ export function initDubaiBDExpenseModule(container) {
     if (!container) return;
 
     activeListenersConsId = null;
+    editingExpenseId = null;
+    bdExpensesList = [];
+    activeConsignment = null;
+    consignmentsList = [];
     DubaiBDExpenseDAO.seedInitialDataIfNeeded().catch(e => console.error('BD expense seed error:', e));
 
     renderBDExpenseView(container);
@@ -51,6 +55,10 @@ export function initDubaiBDExpenseModule(container) {
 
 export function cleanupDubaiBDExpense() {
     activeListenersConsId = null;
+    editingExpenseId = null;
+    bdExpensesList = [];
+    activeConsignment = null;
+    consignmentsList = [];
     if (unsubscribeBDExpenses) {
         unsubscribeBDExpenses();
         unsubscribeBDExpenses = null;
@@ -80,8 +88,6 @@ function setupBDExpenseListeners() {
             listenToActiveConsignmentData();
         }
     });
-
-    listenToActiveConsignmentData();
 }
 
 function listenToActiveConsignmentData() {
@@ -92,7 +98,11 @@ function listenToActiveConsignmentData() {
 
     const consId = activeConsignment?.id || 'CONSIGNMENT-01';
     activeListenersConsId = consId;
+    bdExpensesList = [];
+    renderBDExpenseTable();
+    updateBDExpenseKpis();
     unsubscribeBDExpenses = DubaiBDExpenseDAO.listenBDExpenses(consId, items => {
+        if (consId !== activeListenersConsId) return;
         bdExpensesList = items;
         renderBDExpenseTable();
         updateBDExpenseKpis();
@@ -313,7 +323,11 @@ function updateConsignmentUI() {
         showSelector: true,
         onConsignmentChange: (selectedId) => {
             activeConsignment = consignmentsList.find(c => c.id === selectedId) || activeConsignment;
+            bdExpensesList = [];
+            resetBDExpenseForm();
             updateConsignmentUI();
+            renderBDExpenseTable();
+            updateBDExpenseKpis();
             listenToActiveConsignmentData();
         }
     });
@@ -499,11 +513,11 @@ function renderBDExpenseTable() {
         if (!item) return;
         editingExpenseId = id;
         const dateInp = document.getElementById('bd-input-date');
-        const appDt = formatAppDate(item.date);
+        const dbDt = toDBDate(item.date);
         if (dateInp) {
-            dateInp.value = appDt;
+            dateInp.value = dbDt;
             if (dateInp._flatpickr) {
-                dateInp._flatpickr.setDate(appDt, false);
+                dateInp._flatpickr.setDate(dbDt, false);
             }
         }
         document.getElementById('bd-input-desc').value = item.description || item.vendor || '';
@@ -660,7 +674,7 @@ function resetBDExpenseForm() {
     editingExpenseId = null;
     document.getElementById('form-bd-expense')?.reset();
     const dateInp = document.getElementById('bd-input-date');
-    const todayStr = getTodayLocalDateString();
+    const todayStr = toDBDate(getTodayLocalDateString());
     if (dateInp) {
         dateInp.value = todayStr;
         if (dateInp._flatpickr) {

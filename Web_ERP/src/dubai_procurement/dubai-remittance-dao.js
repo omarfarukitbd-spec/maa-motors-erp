@@ -329,7 +329,7 @@ export const DubaiRemittanceDAO = {
             const consId = 'CONSIGNMENT-01';
             const consRef = db.collection(CONSIGNMENTS_COLLECTION).doc(consId);
             const consDoc = await consRef.get();
-            if (!consDoc.exists || force) {
+            if (!consDoc.exists) {
                 await consRef.set({
                     id: consId,
                     name: 'এমরান ব্যক্তিগত ১ম কনসোলমেন্ট, ডুবাই মাল ক্রয় ইনভেস্ট',
