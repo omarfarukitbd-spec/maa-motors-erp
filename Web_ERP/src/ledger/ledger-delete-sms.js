@@ -50,7 +50,7 @@ export async function handlePostDeleteSms({ customer, txnDoc, newTotalDue }) {
         const settings = await SettingsDAO.getAppSettings();
         const formattedDate = formatAppDate(date);
         const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(cleanName) : cleanName) || 'Customer';
-        const shopName = settings.shopName ? (typeof window.toBanglishName === 'function' ? window.toBanglishName(settings.shopName) : settings.shopName) : 'M/S. Maa Motors';
+        const shopName = settings.shopName || "M/S. MAA-MOTOR'S";
 
         const defaultCorrectionTpl = 'Correction Notice: Dear Sir [AccNo], a transaction of Tk [Amount] on [Date] has been cancelled/deleted due to an entry error. Your updated due is Tk [Due]. We apologize for any inconvenience. - [Shop]';
 

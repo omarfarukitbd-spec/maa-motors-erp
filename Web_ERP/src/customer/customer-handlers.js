@@ -108,7 +108,7 @@ export async function sendReminderSMS(phone, dueAmt, name, accountNo = '') {
     try {
         const settings = await SettingsDAO.getAppSettings();
         const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(name) : name) || 'Customer';
-        const shopName = settings.shopName ? (typeof window.toBanglishName === 'function' ? window.toBanglishName(settings.shopName) : settings.shopName) : 'M/S. Maa Motors';
+        const shopName = settings.shopName || "M/S. MAA-MOTOR'S";
         const todayDate = formatAppDate(getTodayLocalDateString());
 
         const msg = buildSmsMessage(settings.smsTemplateReminder, 'Reminder: Dear Sir [AccNo], your due is Tk [Due] on [Date]. Kindly clear payment soon. Thanks! - [Shop]', {

@@ -208,7 +208,7 @@ export async function saveTransaction(editingRef = {}, callbacks = {}, stateRefs
                 const settings = await SettingsDAO.getAppSettings();
                 const formattedDate = formatAppDate(date);
                 const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(name) : name) || 'Customer';
-                const shopName = settings.shopName ? (typeof window.toBanglishName === 'function' ? window.toBanglishName(settings.shopName) : settings.shopName) : 'M/S. Maa Motors';
+                const shopName = settings.shopName || "M/S. MAA-MOTOR'S";
                 const netDue = finalSmsDue;
                 const formattedDue = formatAmountWithComma(Math.abs(netDue));
                 const accountNo = currentCust?.accountNo || '';

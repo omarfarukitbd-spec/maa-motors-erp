@@ -116,7 +116,7 @@ export async function saveNewCustomer() {
             try {
                 const settings = await SettingsDAO.getAppSettings();
                 const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(n) : n) || 'Customer';
-                const shopName = settings.shopName ? (typeof window.toBanglishName === 'function' ? window.toBanglishName(settings.shopName) : settings.shopName) : 'M/S. Maa Motors';
+                const shopName = settings.shopName || "M/S. MAA-MOTOR'S";
                 const formattedOpeningDate = formatAppDate(d);
 
                 const msg = buildSmsMessage(settings.smsTemplateOpening, 'Dear Sir [AccNo], A/C opened at [Shop] on [Date]. Opening Due: Tk [Due]. Thanks!', {

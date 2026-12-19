@@ -207,11 +207,27 @@ export function sendWhatsApp(phone, message) {
  * @param {object} params - Replacement tokens: { name, accountNo, shopName, date, bill, paid, due, rawDue, isAdvance, memo, type }
  * @returns {string} - Clean formatted SMS string
  */
+function resolveSmsShopName(rawShop) {
+    const str = String(rawShop || '').trim();
+    if (!str) return "M/S. MAA-MOTOR'S";
+
+    // Extract clean English part when shopName contains both Bengali and English e.g. "মেসার্স মা মোটরস (M/S. MAA-MOTOR'S)"
+    const asciiOnly = str.replace(/[^\x00-\x7F]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/[a-zA-Z]{2,}/.test(asciiOnly)) {
+        return asciiOnly.replace(/^\((.+)\)$/, '$1').trim();
+    }
+
+    if (typeof window !== 'undefined' && typeof window.toBanglishName === 'function') {
+        return window.toBanglishName(str) || "M/S. MAA-MOTOR'S";
+    }
+    return str;
+}
+
 export function buildSmsMessage(template, defaultTemplate, params = {}) {
     let tpl = (template && template.trim()) ? template.trim() : defaultTemplate;
     const name = params.name || 'Customer';
     const accStr = params.accountNo ? `(A/C: ${params.accountNo})` : '';
-    const shop = params.shopName || 'M/S. Maa Motors';
+    const shop = resolveSmsShopName(params.shopName);
     const date = params.date || '';
     const bill = params.bill !== undefined ? String(params.bill) : '';
     const paid = params.paid !== undefined ? String(params.paid) : '';

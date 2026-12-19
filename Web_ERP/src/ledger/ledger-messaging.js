@@ -41,7 +41,7 @@ export async function sendTxnSMS(id, name, date, v, bill, paid, due, custId, sta
         const isOpening = (targetVoucher === 'OPENING' || targetVoucher === 'OPEN' || targetVoucher === 'প্রারম্ভিক ব্যালেন্স' || targetVoucher === 'প্রারম্ভিক জের' || (targetDate && String(targetVoucher).toUpperCase() === 'OPENING'));
 
         const englishName = (typeof window.toBanglishName === 'function' ? window.toBanglishName(targetName) : targetName) || 'Customer';
-        const shopName = settings.shopName ? (typeof window.toBanglishName === 'function' ? window.toBanglishName(settings.shopName) : settings.shopName) : 'M/S. Maa Motors';
+        const shopName = settings.shopName || "M/S. MAA-MOTOR'S";
 
         const accountNo = currentCust?.accountNo || txn?.customerAccountNo || txn?.accountNo || '';
         const rType = txn?.receivedType || '';
