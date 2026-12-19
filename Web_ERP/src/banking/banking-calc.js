@@ -1,7 +1,6 @@
-import { BankTransactionDAO, ExpenseDAO, CustomerDAO } from '../dao.js';
+import { BankTransactionDAO, ExpenseDAO } from '../dao.js';
 import { safeRound, toDBDate } from '../utils.js';
 import { getAccountAnchor, fetchAccountCollections } from './banking-queries.js';
-import { getCustomerCache } from '../customer/index.js';
 
 export { getAccountAnchor };
 
@@ -89,71 +88,47 @@ export async function calculateAccountBalance(accountName, isCash = false, upToD
 export async function getAccountLedgerTransactions(accountName, isCash, fromDateStr, toDateStr) {
     if (!accountName) return { openingBalance: 0, transactions: [], closingBalance: 0 };
 
-    // Parallel fetch with customer cache resolution
-    let customerCache = getCustomerCache();
-    const custFetchPromise = (!customerCache || customerCache.length === 0)
-        ? CustomerDAO.getAll('name', 'asc')
-        : Promise.resolve(customerCache);
-
-    const [collections, bankTxns, incomingTxns, expenseSnap, anchor, resolvedCustomers] = await Promise.all([
+    const [collections, bankTxns, incomingTxns, expenseSnap, anchor] = await Promise.all([
         fetchAccountCollections(accountName),
         BankTransactionDAO.getByBank(accountName),
         BankTransactionDAO.getTransfersByTargetBank(accountName),
         (accountName === 'শোরুম ক্যাশ') ? [] : ExpenseDAO.collection.where('paymentAccount', '==', accountName).get(),
-        getAccountAnchor(accountName, isCash),
-        custFetchPromise
+        getAccountAnchor(accountName, isCash)
     ]);
-
-    const custMap = new Map();
-    const allCusts = Array.isArray(resolvedCustomers) ? resolvedCustomers : [];
-    allCusts.forEach(c => {
-        if (c.id) custMap.set(c.id, c);
-        if (c.accountNo) custMap.set(String(c.accountNo).trim(), c);
-    });
 
     const { effectiveStartDate, initialOpeningBalance } = anchor;
     const allTxns = [];
-    
-    // 1. Customer Collections
+
+    // 1. Customer Collections — Consolidated Daily Total per Date (No individual customer rows)
+    const dailyCollectionMap = new Map();
     collections.forEach(t => {
-        if (t.paid && !isNaN(t.paid) && Number(t.paid) > 0) {
-            let cust = t.customerId ? custMap.get(t.customerId) : null;
-            if (!cust && t.customerName) {
-                const match = String(t.customerName).match(/\[(\d+)\]/);
-                if (match && match[1]) {
-                    cust = custMap.get(match[1]);
-                }
-            }
-            if (!cust && t.customerName) {
-                const cleanName = String(t.customerName).replace(/\[.*?\]/, '').trim();
-                if (cleanName) {
-                    cust = allCusts.find(c => c.name && c.name.trim() === cleanName);
-                }
-            }
+        const paidAmt = Number(t.paid);
+        if (!isNaN(paidAmt) && paidAmt > 0) {
+            const rawDate = t.date || (t.createdAt && typeof t.createdAt.toDate === 'function' ? t.createdAt.toDate() : t.createdAt);
+            const dbDate = toDBDate(rawDate || '');
+            if (!dbDate) return;
 
-            const cName = cust?.name || (t.customerName ? String(t.customerName).replace(/\[.*?\]/, '').trim() : 'সাধারণ কাস্টমার');
-            const cAcc = cust?.accountNo || (t.customerName?.match(/\[(\d+)\]/)?.[1] || '');
-            const cAddr = cust?.address ? String(cust.address).trim() : '';
-            const cPhone = cust?.phone ? String(cust.phone).trim() : '';
-            const cZone = cust?.zone ? String(cust.zone).trim() : '';
-            const vNo = t.voucherNo || '';
+            if (!dailyCollectionMap.has(dbDate)) {
+                dailyCollectionMap.set(dbDate, { amount: 0, count: 0 });
+            }
+            const bucket = dailyCollectionMap.get(dbDate);
+            bucket.amount = safeRound(bucket.amount + paidAmt);
+            bucket.count += 1;
+        }
+    });
 
+    dailyCollectionMap.forEach((bucket, dbDate) => {
+        if (bucket.amount > 0) {
             allTxns.push({
-                id: t.id,
-                customerId: t.customerId || cust?.id || '',
-                customerName: cName,
-                customerAccountNo: cAcc,
-                customerAddress: cAddr,
-                customerPhone: cPhone,
-                customerZone: cZone,
-                voucherNo: vNo,
-                dateStr: t.date || '',
-                createdAt: t.createdAt ? (typeof t.createdAt.toMillis === 'function' ? t.createdAt.toMillis() : t.createdAt) : 0,
-                type: 'CUSTOMER_PAYMENT',
-                amount: Number(t.paid),
+                id: `DAILY-COL-${dbDate}`,
+                dateStr: dbDate,
+                createdAt: 0,
+                type: 'CUSTOMER_DAILY_TOTAL',
+                txnCount: bucket.count,
+                amount: safeRound(bucket.amount),
                 isCredit: true,
                 isDebit: false,
-                note: `কাস্টমার: ${cAcc ? `[${cAcc}] ` : ''}${cName}${cAddr ? ` • ${cAddr}` : ''}${vNo && vNo !== '-' ? ` (ভাউচার: ${vNo})` : ''}`
+                note: `দৈনিক মোট কাস্টমার জমা (${bucket.count}টি জমা)`
             });
         }
     });
@@ -219,10 +194,10 @@ export async function getAccountLedgerTransactions(accountName, isCash, fromDate
         });
     }
 
-    // Normalize dates for sorting
+    // Normalize dates for sorting (daily customer total sorts first on its date before withdrawals)
     allTxns.forEach(t => {
         t.dateStr = toDBDate(t.dateStr || t.createdAt);
-        t.sortTime = t.createdAt || (new Date(t.dateStr).getTime() || 0);
+        t.sortTime = t.type === 'CUSTOMER_DAILY_TOTAL' ? 0 : (t.createdAt || (new Date(t.dateStr).getTime() || 1));
     });
 
     // Sort ascending by date & time

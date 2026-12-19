@@ -50,7 +50,7 @@ export async function printLedger(ledgerData, accountName, fromDate, toDate, fil
             <tr style="background: #0f172a; border-bottom: 2px solid #0f172a;">
                 <th style="text-align: center; border: 1px solid #1e293b; padding: 6px 4px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; width: 35px; color: #ffffff;">#</th>
                 <th style="text-align: center; border: 1px solid #1e293b; padding: 6px 4px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; width: 80px; color: #ffffff;">তারিখ</th>
-                <th style="text-align: left; border: 1px solid #1e293b; padding: 6px 8px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; color: #ffffff;">লেনদেনের বিবরণ / কাস্টমার</th>
+                <th style="text-align: left; border: 1px solid #1e293b; padding: 6px 8px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; color: #ffffff;">লেনদেনের বিবরণ / নোট</th>
                 <th style="text-align: right; border: 1px solid #1e293b; padding: 6px 8px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; width: 100px; color: #34d399;">জমা (+ Inflow)</th>
                 <th style="text-align: right; border: 1px solid #1e293b; padding: 6px 8px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; width: 100px; color: #f87171;">খরচ (- Outflow)</th>
                 <th style="text-align: right; border: 1px solid #1e293b; padding: 6px 8px; font-size: 10px; font-weight: 800; font-family: 'Hind Siliguri', sans-serif; width: 115px; color: #ffffff;">বর্তমান ব্যালেন্স</th>
@@ -97,31 +97,16 @@ export async function printLedger(ledgerData, accountName, fromDate, toDate, fil
         const deposit = t.isCredit ? `৳ ${formatAmountWithComma(t.amount)}` : '-';
         const withdraw = t.isDebit ? `৳ ${formatAmountWithComma(t.amount)}` : '-';
         const balColor = t.runningBalance < 0 ? '#dc2626' : '#0f172a';
-        const typeLabel = t.type === 'CUSTOMER_PAYMENT' ? 'কাস্টমার জমা' : (t.type === 'BUSINESS_EXPENSE' ? 'খরচ' : (t.type === 'DEPOSIT' ? 'ক্যাশ জমা' : (t.type === 'WITHDRAWAL' ? 'উত্তোলন' : t.type)));
+        const isCustomerRow = t.type === 'CUSTOMER_DAILY_TOTAL' || t.type === 'CUSTOMER_PAYMENT';
+        const typeLabel = isCustomerRow ? 'কাস্টমার মোট জমা' : (t.type === 'BUSINESS_EXPENSE' ? 'খরচ' : (t.type === 'DEPOSIT' ? 'ক্যাশ জমা' : (t.type === 'WITHDRAWAL' ? 'উত্তোলন' : t.type)));
 
         let detailsHtml = '';
-        if (t.type === 'CUSTOMER_PAYMENT') {
-            const accBadge = t.customerAccountNo ? `[${escapeHTML(t.customerAccountNo)}] ` : '';
-            const nameStr = `${accBadge}${escapeHTML(t.customerName || 'সাধারণ কাস্টমার')}`;
-            const addressStr = t.customerAddress ? escapeHTML(t.customerAddress) : '';
-            const zoneStr = t.customerZone ? ` (${escapeHTML(t.customerZone)})` : '';
-            const phoneStr = t.customerPhone ? escapeHTML(t.customerPhone) : '';
-            const vNoStr = (t.voucherNo && t.voucherNo !== '-') ? `ভাউচার: ${escapeHTML(t.voucherNo)}` : '';
-
+        if (isCustomerRow) {
             detailsHtml = `
-                <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-                    <span style="font-weight: 800; color: #15803d; font-size: 10px; background: #dcfce7; padding: 1px 5px; border-radius: 3px;">কাস্টমার জমা</span>
-                    <span style="font-weight: 900; color: #0f172a; font-size: 11px;">${nameStr}</span>
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span style="font-weight: 800; color: #15803d; font-size: 10px; background: #dcfce7; padding: 1px 6px; border-radius: 3px;">কাস্টমার মোট জমা</span>
+                    <span style="font-weight: 700; color: #0f172a; font-size: 10.5px;">দৈনিক মোট কালেকশন (${t.txnCount || 1}টি জমা)</span>
                 </div>
-                ${addressStr ? `
-                <div style="font-size: 9.5px; color: #1e293b; font-weight: 600; margin-top: 2px; line-height: 1.3;">
-                    <span style="color: #64748b; font-size: 8.5px; font-weight: 700; margin-right: 3px;">ঠিকানা:</span>${addressStr}${zoneStr}
-                </div>` : ''}
-                ${(phoneStr || vNoStr) ? `
-                <div style="font-size: 9px; color: #64748b; margin-top: 1.5px; display: flex; gap: 8px; flex-wrap: wrap;">
-                    ${phoneStr ? `<span>মোবা: <strong style="color:#334155;">${phoneStr}</strong></span>` : ''}
-                    ${vNoStr ? `<span>(${vNoStr})</span>` : ''}
-                </div>` : ''}
             `;
         } else {
             detailsHtml = `
@@ -224,8 +209,8 @@ export function exportLedgerExcel(ledgerData, accountName, fromDate, toDate, fil
     }
 
     const rows = [
-        ['#', 'তারিখ', 'লেনদেনের ধরন', 'অ্যাকাউন্ট নং', 'কাস্টমার / বিবরণ', 'পূর্ণ ঠিকানা', 'ফোন নম্বর', 'ভাউচার নং', 'জমা (+ Inflow)', 'খরচ (- Outflow)', 'ব্যালেন্স'],
-        ['-', 'প্রারম্ভিক ব্যালেন্স (Opening)', '', '', '', '', '', '', '', '', ledgerData.openingBalance]
+        ['#', 'তারিখ', 'লেনদেনের ধরন', 'বিবরণ / নোট', 'জমা (+ Inflow)', 'খরচ (- Outflow)', 'ব্যালেন্স'],
+        ['-', 'প্রারম্ভিক ব্যালেন্স (Opening)', '', '', '', '', ledgerData.openingBalance]
     ];
 
     let serial = 0;
@@ -240,24 +225,20 @@ export function exportLedgerExcel(ledgerData, accountName, fromDate, toDate, fil
         if (filterType === 'DEBIT' && !t.isDebit) return;
         serial++;
         const formattedDate = formatAppDate(t.dateStr);
-        const typeLabel = t.type === 'CUSTOMER_PAYMENT' ? 'কাস্টমার জমা' : (t.type === 'BUSINESS_EXPENSE' ? 'খরচ' : (t.type === 'DEPOSIT' ? 'ক্যাশ জমা' : (t.type === 'WITHDRAWAL' ? 'উত্তোলন' : t.type)));
-        const isCust = (t.type === 'CUSTOMER_PAYMENT');
+        const isCust = t.type === 'CUSTOMER_DAILY_TOTAL' || t.type === 'CUSTOMER_PAYMENT';
+        const typeLabel = isCust ? 'কাস্টমার মোট জমা' : (t.type === 'BUSINESS_EXPENSE' ? 'খরচ' : (t.type === 'DEPOSIT' ? 'ক্যাশ জমা' : (t.type === 'WITHDRAWAL' ? 'উত্তোলন' : t.type)));
         rows.push([
             serial,
             formattedDate,
             typeLabel,
-            isCust ? (t.customerAccountNo || '') : '',
-            isCust ? (t.customerName || '') : (t.note || ''),
-            isCust ? (t.customerAddress || '') : '',
-            isCust ? (t.customerPhone || '') : '',
-            t.voucherNo || '',
+            isCust ? `দৈনিক মোট কালেকশন (${t.txnCount || 1}টি জমা)` : (t.note || ''),
             t.isCredit ? Number(t.amount || 0) : 0,
             t.isDebit ? Number(t.amount || 0) : 0,
             t.runningBalance
         ]);
     });
 
-    rows.push(['-', 'সর্বশেষ ব্যালেন্স / মোট', '', '', '', '', '', '', totalInflow, totalOutflow, ledgerData.closingBalance]);
+    rows.push(['-', 'সর্বশেষ ব্যালেন্স / মোট', '', '', totalInflow, totalOutflow, ledgerData.closingBalance]);
 
     const wb = xlsx.utils.book_new();
     const ws = xlsx.utils.aoa_to_sheet(rows);

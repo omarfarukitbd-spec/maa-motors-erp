@@ -167,10 +167,11 @@ export async function loadLedgerTable(accountName = currentAccountName, isCash =
             const balColor = t.runningBalance < 0 ? 'text-red-400' : 'text-slate-200';
             const formattedDate = formatAppDate(t.dateStr);
             
-            const deleteBtn = (t.type !== 'CUSTOMER_PAYMENT' && t.type !== 'BUSINESS_EXPENSE')
+            const isCustomerRow = t.type === 'CUSTOMER_DAILY_TOTAL' || t.type === 'CUSTOMER_PAYMENT';
+            const deleteBtn = (!isCustomerRow && t.type !== 'BUSINESS_EXPENSE')
                 ? `<button data-perm="deleteBankTransaction" onclick="window.bankingApp.deleteBankingTransaction('${t.id}')" class="text-slate-500 hover:text-red-400 p-1 rounded transition-colors cursor-pointer" title="ডিলিট করুন"><i class="fa-solid fa-trash-can text-xs"></i></button>`
                 : '';
-            const typeLabel = t.type === 'BUSINESS_EXPENSE' ? 'খরচ (EXPENSE)' : (t.type === 'CUSTOMER_PAYMENT' ? 'কাস্টমার জমা' : t.type);
+            const typeLabel = t.type === 'BUSINESS_EXPENSE' ? 'খরচ (EXPENSE)' : (isCustomerRow ? 'কাস্টমার মোট জমা' : t.type);
 
             trs += `
                 <tr class="hover:bg-slate-800/40 transition-colors text-left group border-b border-slate-800/40">
@@ -182,21 +183,11 @@ export async function loadLedgerTable(accountName = currentAccountName, isCash =
                         </div>
                     </td>
                     <td class="p-3 text-xs text-slate-200">
-                        ${(t.type === 'CUSTOMER_PAYMENT') ? `
-                            <div class="font-black text-white flex items-center gap-1.5 flex-wrap">
-                                <span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">কাস্টমার জমা</span>
-                                <span class="text-slate-100 font-bold text-xs">${t.customerAccountNo ? `[${escapeHTML(t.customerAccountNo)}] ` : ''}${escapeHTML(t.customerName || 'সাধারণ কাস্টমার')}</span>
+                        ${isCustomerRow ? `
+                            <div class="font-black text-white flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold"><i class="fa-solid fa-users mr-1"></i>কাস্টমার মোট জমা</span>
+                                <span class="text-slate-300 font-bold text-xs">দৈনিক মোট কালেকশন (${t.txnCount || 1}টি জমা)</span>
                             </div>
-                            ${t.customerAddress ? `
-                            <div class="text-[11px] text-slate-300 mt-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-location-dot text-indigo-400 text-[10px]"></i>
-                                <span class="font-medium">${escapeHTML(t.customerAddress)}${t.customerZone ? ` (${escapeHTML(t.customerZone)})` : ''}</span>
-                            </div>` : ''}
-                            ${(t.customerPhone || (t.voucherNo && t.voucherNo !== '-')) ? `
-                            <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-3">
-                                ${t.customerPhone ? `<span><i class="fa-solid fa-phone text-slate-500 text-[9px] mr-1"></i>${escapeHTML(t.customerPhone)}</span>` : ''}
-                                ${(t.voucherNo && t.voucherNo !== '-') ? `<span>(ভাউচার: ${escapeHTML(t.voucherNo)})</span>` : ''}
-                            </div>` : ''}
                         ` : `
                             <div class="font-black text-white flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] ${t.isCredit ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}">${typeLabel}</span></div>
                             <div class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(t.note || '')}</div>
