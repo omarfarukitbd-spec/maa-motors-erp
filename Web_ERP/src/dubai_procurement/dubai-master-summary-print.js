@@ -47,7 +47,7 @@ export async function printDubaiMasterSummary({
         .master-table {
             width: 100% !important;
             border-collapse: collapse !important;
-            font-size: 8px !important;
+            font-size: 10px !important;
             border: 1.5px solid #334155 !important;
         }
         .master-table th {
@@ -55,7 +55,7 @@ export async function printDubaiMasterSummary({
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 3.5px 4px !important;
-            font-size: 7.5px !important;
+            font-size: 9.5px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -83,7 +83,7 @@ export async function printDubaiMasterSummary({
         ...parts,
         extraCss,
         tableClass: 'master-table',
-        tableStyle: 'width:100%;border-collapse:collapse;font-size:8px;border:1.5px solid #334155;',
+        tableStyle: 'width:100%;border-collapse:collapse;font-size:10px;border:1.5px solid #334155;',
         sheetPadding: '6mm 10mm',
         formattedDate: formatAppDate(getTodayLocalDateString())
     });
@@ -131,41 +131,41 @@ function buildMasterSummaryPrintParts({
     const tierCardsHtml = `
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 5px;">
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-left: 3px solid #059669; border-radius: 4px; padding: 4px 6px; ${flags.includeDubai ? '' : 'opacity: 0.45;'}">
-                <div style="font-size: 7px; font-weight: 800; color: #065f46;">১. দুবাই ক্রয় ও রেমিট্যান্স (০০০১)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #047857; margin-top: 1px;">৳ ${formatAmountWithComma(capex.dubaiBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #047857; font-weight: 700;">${formatAmountWithComma(capex.dubaiAED)} AED (${capex.dubaiSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #065f46;">১. দুবাই ক্রয় ও রেমিট্যান্স (০০০১)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #047857; margin-top: 1px;">৳ ${formatAmountWithComma(capex.dubaiBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #047857; font-weight: 700;">${formatAmountWithComma(capex.dubaiAED)} AED (${capex.dubaiSharePct}%)</div>
             </div>
             <div style="background: #ecfeff; border: 1px solid #67e8f9; border-left: 3px solid #0891b2; border-radius: 4px; padding: 4px 6px; ${flags.includeLC ? '' : 'opacity: 0.45;'}">
-                <div style="font-size: 7px; font-weight: 800; color: #155e75;">২. কন্টেইনার L/C ও ব্যাংক (০০০৩)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #0e7490; margin-top: 1px;">৳ ${formatAmountWithComma(capex.lcBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #0e7490; font-weight: 700;">$${formatAmountWithComma(capex.lcUSD)} USD · ${lcSummary.containerCount || 0} টি (${capex.lcSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #155e75;">২. কন্টেইনার L/C ও ব্যাংক (০০০৩)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #0e7490; margin-top: 1px;">৳ ${formatAmountWithComma(capex.lcBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #0e7490; font-weight: 700;">$${formatAmountWithComma(capex.lcUSD)} USD · ${lcSummary.containerCount || 0} টি (${capex.lcSharePct}%)</div>
             </div>
             <div style="background: #eef2ff; border: 1px solid #a5b4fc; border-left: 3px solid #4f46e5; border-radius: 4px; padding: 4px 6px; ${flags.includePort ? '' : 'opacity: 0.45;'}">
-                <div style="font-size: 7px; font-weight: 800; color: #3730a3;">৩. পোর্ট ও কাস্টমস ডিউটি (০০০৪)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #4338ca; margin-top: 1px;">৳ ${formatAmountWithComma(capex.portBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #4338ca; font-weight: 700;">${portSummary.count || 0} টি বিল (${capex.portSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #3730a3;">৩. পোর্ট ও কাস্টমস ডিউটি (০০০৪)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #4338ca; margin-top: 1px;">৳ ${formatAmountWithComma(capex.portBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #4338ca; font-weight: 700;">${portSummary.count || 0} টি বিল (${capex.portSharePct}%)</div>
             </div>
             <div style="background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid #d97706; border-radius: 4px; padding: 4px 6px; ${flags.includeBD ? '' : 'opacity: 0.45;'}">
-                <div style="font-size: 7px; font-weight: 800; color: #92400e;">৪. বাংলাদেশ খরচ ও ক্লিয়ারিং (০০০২)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #b45309; margin-top: 1px;">৳ ${formatAmountWithComma(capex.bdBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #b45309; font-weight: 700;">সাবেক + ${bdSummary.count || 0} এন্ট্রি (${capex.bdSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #92400e;">৪. বাংলাদেশ খরচ ও ক্লিয়ারিং (০০০২)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #b45309; margin-top: 1px;">৳ ${formatAmountWithComma(capex.bdBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #b45309; font-weight: 700;">সাবেক + ${bdSummary.count || 0} এন্ট্রি (${capex.bdSharePct}%)</div>
             </div>
         </div>
 
         <div style="background: #faf5ff; border: 1.5px solid #7e22ce; border-radius: 5px; padding: 5px 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
             <div>
-                <div style="font-size: 8px; font-weight: 900; color: #581c87;">
+                <div style="font-size: 10px; font-weight: 900; color: #581c87;">
                     ${isAllFourSelected
                         ? 'সর্বমোট সমন্বিত ল্যান্ডেড কস্ট (০০০১ + ০০০৩ + ০০০৪ + ০০০২):'
                         : `নির্বাচিত সমন্বয় (${escapeHTML(selectedLabels.join(' + ') || 'কোনোটি নয়')}):`}
                 </div>
-                <div style="font-size: 7.5px; font-weight: 700; color: #6b21a8; margin-top: 1px;">
+                <div style="font-size: 9.5px; font-weight: 700; color: #6b21a8; margin-top: 1px;">
                     কথায়: ${escapeHTML(activeWords)} টাকা মাত্র। ${capex.landedEffectiveRate > 0 ? `(কার্যকর ল্যান্ডেড রেট: ${capex.landedEffectiveRate.toFixed(2)} টাকা/AED · ক্রয় রেট: ${capex.remittanceAvgRate.toFixed(2)})` : ''}
                 </div>
             </div>
             <div style="text-align: right; shrink: 0;">
-                <div class="num-font" style="font-size: 13px; font-weight: 900; color: #581c87; white-space: nowrap;">৳ ${formatAmountWithComma(activeTotalBDT)}</div>
-                ${!isAllFourSelected ? `<div class="num-font" style="font-size: 7px; font-weight: 700; color: #475569;">পূর্ণ ৪-স্তর মোট: ৳ ${formatAmountWithComma(capex.totalCapExBDT)}</div>` : ''}
+                <div class="num-font" style="font-size: 15px; font-weight: 900; color: #581c87; white-space: nowrap;">৳ ${formatAmountWithComma(activeTotalBDT)}</div>
+                ${!isAllFourSelected ? `<div class="num-font" style="font-size: 9px; font-weight: 700; color: #475569;">পূর্ণ ৪-স্তর মোট: ৳ ${formatAmountWithComma(capex.totalCapExBDT)}</div>` : ''}
             </div>
         </div>
     `;
@@ -186,14 +186,14 @@ function buildMasterSummaryPrintParts({
                 <td style="text-align: center; font-weight: 900; color: #1e293b; padding: 3px 4px;" class="num-font">${row.containerNum}</td>
                 <td style="font-weight: 700; color: #0f172a; padding: 3px 4px;">
                     ${escapeHTML(row.company || 'নির্ধারিত নয়')}
-                    ${row.lcNo ? `<div class="num-font" style="font-size: 6.8px; color: #475569;">L/C: ${escapeHTML(row.lcNo)}</div>` : ''}
+                    ${row.lcNo ? `<div class="num-font" style="font-size: 8.8px; color: #475569;">L/C: ${escapeHTML(row.lcNo)}</div>` : ''}
                 </td>
                 <td style="text-align: center; font-weight: 700; color: #334155; padding: 3px 4px;" class="num-font">${escapeHTML(sizeBadge)}</td>
                 <td style="text-align: right; font-weight: 700; color: #0e7490; padding: 3px 4px;" class="num-font">$${formatAmountWithComma(row.lcUSD)}</td>
                 <td style="text-align: right; font-weight: 800; color: #0e7490; padding: 3px 4px;" class="num-font">৳ ${formatAmountWithComma(row.lcBDT)}</td>
                 <td style="text-align: right; font-weight: 800; color: #4338ca; padding: 3px 4px;" class="num-font">৳ ${formatAmountWithComma(row.portBDT)}</td>
                 <td style="text-align: right; font-weight: 900; color: #581c87; padding: 3px 4px;" class="num-font">৳ ${formatAmountWithComma(row.combinedBDT)}</td>
-                <td style="text-align: center; padding: 3px 4px;"><span style="background: ${statusBg}; color: ${statusColor}; padding: 1px 4px; border-radius: 3px; font-size: 6.8px; font-weight: 800;">${escapeHTML(statusText)}</span></td>
+                <td style="text-align: center; padding: 3px 4px;"><span style="background: ${statusBg}; color: ${statusColor}; padding: 1px 4px; border-radius: 3px; font-size: 8.8px; font-weight: 800;">${escapeHTML(statusText)}</span></td>
             </tr>
         `;
     });
@@ -208,7 +208,7 @@ function buildMasterSummaryPrintParts({
                 <td style="text-align: right; padding: 3px 4px;" class="num-font">৳ 0</td>
                 <td style="text-align: right; font-weight: 800; color: #4338ca; padding: 3px 4px;" class="num-font">৳ ${formatAmountWithComma(unmatched.portBDT)}</td>
                 <td style="text-align: right; font-weight: 900; color: #581c87; padding: 3px 4px;" class="num-font">৳ ${formatAmountWithComma(unmatched.portBDT)}</td>
-                <td style="text-align: center; padding: 3px 4px;"><span style="background: #ffedd5; color: #9a3412; padding: 1px 4px; border-radius: 3px; font-size: 6.8px; font-weight: 800;">পোর্ট-০৪</span></td>
+                <td style="text-align: center; padding: 3px 4px;"><span style="background: #ffedd5; color: #9a3412; padding: 1px 4px; border-radius: 3px; font-size: 8.8px; font-weight: 800;">পোর্ট-০৪</span></td>
             </tr>
         `);
     }
@@ -234,8 +234,8 @@ function buildMasterSummaryPrintParts({
             <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #0e7490;" class="num-font">$${formatAmountWithComma(matrix?.totals?.lcUSD || 0)}</td>
             <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #0e7490;" class="num-font">৳ ${formatAmountWithComma(matrix?.totals?.lcBDT || 0)}</td>
             <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #4338ca;" class="num-font">৳ ${formatAmountWithComma(matrix?.totals?.portTotalBDT || 0)}</td>
-            <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #581c87; font-size: 9px;" class="num-font">৳ ${formatAmountWithComma(matrix?.totals?.combinedAllBDT || 0)}</td>
-            <td style="text-align: center; padding: 4px; border: 1.5px solid #6d28d9; font-size: 7px; color: #581c87;">০০০৩+০০০৪</td>
+            <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #581c87; font-size: 11px;" class="num-font">৳ ${formatAmountWithComma(matrix?.totals?.combinedAllBDT || 0)}</td>
+            <td style="text-align: center; padding: 4px; border: 1.5px solid #6d28d9; font-size: 9px; color: #581c87;">০০০৩+০০০৪</td>
         </tr>
     `;
 
@@ -245,10 +245,10 @@ function buildMasterSummaryPrintParts({
     const summaryHtml = `
         <div style="margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 8px; background: #f8fafc; page-break-inside: avoid;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3px; margin-bottom: 4px;">
-                <span style="font-size: 8px; font-weight: 900; color: #0f172a;">দুবাই দিরহাম (AED) তারল্য ও সাপ্তাহিক ক্যাশ সারাংশ (০০০১ বনাম ০০০৫ — BDT হতে সম্পূর্ণ আলাদা)</span>
-                <span class="num-font" style="font-size: 7.5px; font-weight: 700; color: #0369a1;">সর্বশেষ অডিট: ${liquidity?.hasAudit ? escapeHTML(formatAppDate(liquidity.weekEndDate)) : 'রেকর্ড নেই'}</span>
+                <span style="font-size: 10px; font-weight: 900; color: #0f172a;">দুবাই দিরহাম (AED) তারল্য ও সাপ্তাহিক ক্যাশ সারাংশ (০০০১ বনাম ০০০৫ — BDT হতে সম্পূর্ণ আলাদা)</span>
+                <span class="num-font" style="font-size: 9.5px; font-weight: 700; color: #0369a1;">সর্বশেষ অডিট: ${liquidity?.hasAudit ? escapeHTML(formatAppDate(liquidity.weekEndDate)) : 'রেকর্ড নেই'}</span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 7.5px;">
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 9.5px;">
                 <div><span style="color: #64748b; display: block;">মোট প্রেরিত (০০০১):</span><strong class="num-font" style="color: #047857;">${formatAmountWithComma(liquidity?.remittedAED || 0)} AED</strong></div>
                 <div><span style="color: #64748b; display: block;">ক্রয় ও খরচ (০০০৫):</span><strong class="num-font" style="color: #dc2626;">${formatAmountWithComma(safeRound((liquidity?.cumPurchaseAED || 0) + (liquidity?.cumExpenseAED || 0)))} AED</strong></div>
                 <div><span style="color: #64748b; display: block;">থিওরেটিক্যাল ক্যাশ:</span><strong class="num-font" style="color: #0f172a;">${formatAmountWithComma(liquidity?.theoreticalCashAED || 0)} AED</strong></div>
@@ -261,10 +261,10 @@ function buildMasterSummaryPrintParts({
     const signatureHtml = `
         <div class="print-sig-block" style="margin-top: 26px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">প্রস্তুতকারক (হিসাব বিভাগ)</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">পার্টনার অনুমোদন</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">মোহাম্মদ এমরান (স্বত্বাধিকারী)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">প্রস্তুতকারক (হিসাব বিভাগ)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">পার্টনার অনুমোদন</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">মোহাম্মদ এমরান (স্বত্বাধিকারী)</div>
             </div>
         </div>
     `;

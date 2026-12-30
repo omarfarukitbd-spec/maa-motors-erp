@@ -45,7 +45,7 @@ export async function printDubaiPortDutyBook(consignment, bills = []) {
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 4px 5px !important;
-            font-size: 8.5px !important;
+            font-size: 10.5px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -78,19 +78,19 @@ function generatePortDutyPaginationParts(consignment, bills, summary, settings, 
         const amtStr = formatAmountWithComma(item.amount);
         const appDate = formatAppDate(item.date);
         const bgStyle = idx % 2 === 1 ? 'background: #f8fafc;' : 'background: #ffffff;';
-        const sizeBadge = (item.size && item.size !== '—') ? `<span style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 1px 4px; border-radius: 3px; font-size: 7px; font-weight: bold; margin-left: 4px;">${escapeHTML(item.size)}</span>` : '';
+        const sizeBadge = (item.size && item.size !== '—') ? `<span style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: bold; margin-left: 4px;">${escapeHTML(item.size)}</span>` : '';
 
         return `
             <tr style="${bgStyle}">
-                <td style="padding: 4px; text-align: center; font-size: 8.5px; color: #64748b; font-weight: bold;">${idx + 1}</td>
-                <td style="padding: 4px; text-align: center; font-size: 8.5px; font-weight: 600; white-space: nowrap;">${appDate}</td>
-                <td style="padding: 4px 6px; font-size: 9px; font-weight: 700; color: #0284c7;">
+                <td style="padding: 4px; text-align: center; font-size: 10.5px; color: #64748b; font-weight: bold;">${idx + 1}</td>
+                <td style="padding: 4px; text-align: center; font-size: 10.5px; font-weight: 600; white-space: nowrap;">${appDate}</td>
+                <td style="padding: 4px 6px; font-size: 11px; font-weight: 700; color: #0284c7;">
                     ${escapeHTML(item.containerNo || '—')}${sizeBadge}
                 </td>
-                <td style="padding: 4px 6px; font-size: 8.5px; font-weight: 600; color: #334155;">${escapeHTML(item.agent || '—')}</td>
-                <td style="padding: 4px 6px; font-size: 8px; color: #475569;">${escapeHTML(item.description || 'কন্টেইনার ডিউটি, সিএন্ডএফ ও পোর্ট বিল')}</td>
-                <td style="padding: 4px 6px; text-align: right; font-size: 9px; font-weight: 800; color: #b91c1c;" class="num-font">৳ ${amtStr}</td>
-                <td style="padding: 4px; text-align: center; font-size: 8px; font-weight: 600; color: #047857;">${escapeHTML(item.status || 'চূড়ান্ত পরিশোধিত')}</td>
+                <td style="padding: 4px 6px; font-size: 10.5px; font-weight: 600; color: #334155;">${escapeHTML(item.agent || '—')}</td>
+                <td style="padding: 4px 6px; font-size: 10px; color: #475569;">${escapeHTML(item.description || 'কন্টেইনার ডিউটি, সিএন্ডএফ ও পোর্ট বিল')}</td>
+                <td style="padding: 4px 6px; text-align: right; font-size: 11px; font-weight: 800; color: #b91c1c;" class="num-font">৳ ${amtStr}</td>
+                <td style="padding: 4px; text-align: center; font-size: 10px; font-weight: 600; color: #047857;">${escapeHTML(item.status || 'চূড়ান্ত পরিশোধিত')}</td>
             </tr>
         `;
     });
@@ -112,19 +112,19 @@ function generatePortDutyPaginationParts(consignment, bills, summary, settings, 
     const page1ExtraHtml = `
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px;">
             <div style="background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার ও সাইজ বিশ্লেষণ</div>
-                <div style="font-size: 11px; font-weight: 900; color: #0284c7;">${summary.count} টি কন্টেইনার</div>
-                <div style="font-size: 6.5px; color: #64748b;">৪০FT: ${summary.fortyFtCount}টি · ২০FT: ${summary.twentyFtCount}টি · সাধারণ: ${summary.standardCount || 0}টি</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার ও সাইজ বিশ্লেষণ</div>
+                <div style="font-size: 13px; font-weight: 900; color: #0284c7;">${summary.count} টি কন্টেইনার</div>
+                <div style="font-size: 8.5px; color: #64748b;">৪০FT: ${summary.fortyFtCount}টি · ২০FT: ${summary.twentyFtCount}টি · সাধারণ: ${summary.standardCount || 0}টি</div>
             </div>
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #15803d;">২. প্রধান সিএন্ডএফ / মারফত</div>
-                <div style="font-size: 11px; font-weight: 900; color: #059669;">${escapeHTML(topAgents)}</div>
-                <div style="font-size: 6.5px; color: #64748b;">চট্টগ্রাম বন্দর ক্লিয়ারিং ও ফরওয়ার্ডিং</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #15803d;">২. প্রধান সিএন্ডএফ / মারফত</div>
+                <div style="font-size: 13px; font-weight: 900; color: #059669;">${escapeHTML(topAgents)}</div>
+                <div style="font-size: 8.5px; color: #64748b;">চট্টগ্রাম বন্দর ক্লিয়ারিং ও ফরওয়ার্ডিং</div>
             </div>
             <div style="background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 800; color: #92400e;">৩. সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল</div>
-                <div style="font-size: 11.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${totalDutyFormatted}</div>
-                <div style="font-size: 6.5px; color: #78350f;">সর্বসাকুল্যে খালাস ব্যয়</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #92400e;">৩. সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল</div>
+                <div style="font-size: 13.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${totalDutyFormatted}</div>
+                <div style="font-size: 8.5px; color: #78350f;">সর্বসাকুল্যে খালাস ব্যয়</div>
             </div>
         </div>
     `;
@@ -145,18 +145,18 @@ function generatePortDutyPaginationParts(consignment, bills, summary, settings, 
 
     const tableFooterRowsHtml = `
         <tr style="background: #fffbeb; font-weight: 900; border-top: 1.5px solid #d97706; border-bottom: 2px solid #d97706;">
-            <td colspan="5" style="padding: 5px 6px; text-align: right; font-size: 9.5px; color: #92400e;">সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল (${summary.count} টি কন্টেইনার):</td>
-            <td style="padding: 5px 6px; text-align: right; font-size: 10.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${totalDutyFormatted}</td>
-            <td style="padding: 5px 4px; text-align: center; font-size: 8px; color: #b45309;">সর্বমোট</td>
+            <td colspan="5" style="padding: 5px 6px; text-align: right; font-size: 11.5px; color: #92400e;">সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল (${summary.count} টি কন্টেইনার):</td>
+            <td style="padding: 5px 6px; text-align: right; font-size: 12.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${totalDutyFormatted}</td>
+            <td style="padding: 5px 4px; text-align: center; font-size: 10px; color: #b45309;">সর্বমোট</td>
         </tr>
     `;
 
     const summaryHtml = `
         <div class="page-break-avoid" style="margin-top: 6px;">
-            <div style="font-size: 8.5px; color: #334155;">
+            <div style="font-size: 10.5px; color: #334155;">
                 <strong>কথায়:</strong> <span style="color: #92400e; font-weight: bold;">${escapeHTML(dutyWords)}</span>
             </div>
-            <div style="margin-top: 5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 7.5px; color: #334155;">
+            <div style="margin-top: 5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: #334155;">
                 <span><strong>সাইজ ভিত্তিক ব্যয়:</strong> ৪০ ফুট (${summary.fortyFtCount}টি): <strong class="num-font">৳ ${formatAmountWithComma(summary.fortyFtTotal)}</strong> · ২০ ফুট (${summary.twentyFtCount}টি): <strong class="num-font">৳ ${formatAmountWithComma(summary.twentyFtTotal)}</strong> · সাধারণ (${summary.standardCount || 0}টি): <strong class="num-font">৳ ${formatAmountWithComma(summary.standardTotal || 0)}</strong></span>
                 <span style="color: #4f46e5; font-weight: 800;">সর্বমোট সমন্বিত হিসাবের জন্য পাতা ০০০৬ দেখুন</span>
             </div>
@@ -166,16 +166,16 @@ function generatePortDutyPaginationParts(consignment, bills, summary, settings, 
     const signatureHtml = `
         <div class="print-sig-block" style="margin-top: 30px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     প্রস্তুতকারক (হিসাব বিভাগ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     সিএন্ডএফ নিরীক্ষক (পোর্ট ইনচার্জ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     পার্টনার অনুমোদন
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     মোহাম্মদ এমরান (স্বত্বাধিকারী)
                 </div>
             </div>

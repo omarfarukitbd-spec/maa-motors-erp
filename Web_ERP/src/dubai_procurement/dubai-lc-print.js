@@ -45,7 +45,7 @@ export async function printDubaiLCBook(consignment, lcBills = []) {
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 4px 5px !important;
-            font-size: 8.5px !important;
+            font-size: 10.5px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -88,8 +88,8 @@ function generateLCPaginationParts(consignment, lcBills, summary, settings, bann
             ? '#047857'
             : (isClosed ? '#059669' : '#b45309');
         const statusPillHtml = isClosed
-            ? '<span style="background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 3px; padding: 1px 5px; font-size: 7px; font-weight: 800; display: inline-block;">শেষ</span>'
-            : '<span style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 3px; padding: 1px 5px; font-size: 7px; font-weight: 800; display: inline-block;">চলমান</span>';
+            ? '<span style="background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 3px; padding: 1px 5px; font-size: 9px; font-weight: 800; display: inline-block;">শেষ</span>'
+            : '<span style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 3px; padding: 1px 5px; font-size: 9px; font-weight: 800; display: inline-block;">চলমান</span>';
         const bgGroup = cIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
 
         const lineRows = payments.map((pay, pIdx) => {
@@ -99,28 +99,28 @@ function generateLCPaginationParts(consignment, lcBills, summary, settings, bann
 
             return `
                 <tr style="background: ${bgGroup};">
-                    ${isFirst ? `<td rowspan="${payments.length}" style="padding: 4px; text-align: center; font-size: 9px; font-weight: 800; color: #0369a1; vertical-align: middle;">${container.containerNo || cIdx + 1}</td>` : ''}
-                    <td style="padding: 3.5px 5px; text-align: center; font-size: 8px; font-weight: 600; white-space: nowrap;">${formatAppDate(pay.date)}</td>
+                    ${isFirst ? `<td rowspan="${payments.length}" style="padding: 4px; text-align: center; font-size: 11px; font-weight: 800; color: #0369a1; vertical-align: middle;">${container.containerNo || cIdx + 1}</td>` : ''}
+                    <td style="padding: 3.5px 5px; text-align: center; font-size: 10px; font-weight: 600; white-space: nowrap;">${formatAppDate(pay.date)}</td>
                     ${isFirst ? `
-                    <td rowspan="${payments.length}" style="padding: 4px 6px; font-size: 8.5px; font-weight: 700; color: #0f172a; vertical-align: middle;">
+                    <td rowspan="${payments.length}" style="padding: 4px 6px; font-size: 10.5px; font-weight: 700; color: #0f172a; vertical-align: middle;">
                         <div>${escapeHTML(container.company || '—')}</div>
-                        <div style="font-size: 7.5px; color: #0369a1; font-weight: 800;">এলসি নং: ${escapeHTML(container.lcNo || '—')}</div>
+                        <div style="font-size: 9.5px; color: #0369a1; font-weight: 800;">এলসি নং: ${escapeHTML(container.lcNo || '—')}</div>
                     </td>` : ''}
-                    <td style="padding: 3.5px 6px; font-size: 8px; color: #334155;">${escapeHTML(pay.description || 'এলসি পেমেন্ট')}</td>
-                    <td style="padding: 3.5px 6px; text-align: right; font-size: 8.5px; font-weight: 700; color: #0f766e;" class="num-font">${usdText}</td>
-                    <td style="padding: 3.5px 6px; text-align: right; font-size: 8.5px; font-weight: 700; color: #b91c1c;" class="num-font">${bdtText}</td>
-                    ${isFirst ? `<td rowspan="${payments.length}" style="padding: 4px; text-align: center; font-size: 7.5px; font-weight: 700; color: ${deliveryColor}; vertical-align: middle;">${escapeHTML(deliveryDisplay)}</td>` : ''}
+                    <td style="padding: 3.5px 6px; font-size: 10px; color: #334155;">${escapeHTML(pay.description || 'এলসি পেমেন্ট')}</td>
+                    <td style="padding: 3.5px 6px; text-align: right; font-size: 10.5px; font-weight: 700; color: #0f766e;" class="num-font">${usdText}</td>
+                    <td style="padding: 3.5px 6px; text-align: right; font-size: 10.5px; font-weight: 700; color: #b91c1c;" class="num-font">${bdtText}</td>
+                    ${isFirst ? `<td rowspan="${payments.length}" style="padding: 4px; text-align: center; font-size: 9.5px; font-weight: 700; color: ${deliveryColor}; vertical-align: middle;">${escapeHTML(deliveryDisplay)}</td>` : ''}
                 </tr>
             `;
         }).join('');
 
         const subTotalRow = `
             <tr style="background: ${isClosed ? '#f1f5f9' : '#fffbeb'}; border-bottom: 1.8px solid #475569;">
-                <td colspan="4" style="padding: 3px 6px; text-align: right; font-size: 8px; font-weight: 800; color: #334155;">
+                <td colspan="4" style="padding: 3px 6px; text-align: right; font-size: 10px; font-weight: 800; color: #334155;">
                     ${container.containerNo || cIdx + 1} নং কন্টেইনার এলসি সর্বমোট:
                 </td>
-                <td style="padding: 3px 6px; text-align: right; font-size: 8.5px; font-weight: 800; color: #0f766e;" class="num-font">${cTotals.totalUSD > 0 ? `$ ${formatAmountWithComma(cTotals.totalUSD)}` : '—'}</td>
-                <td style="padding: 3px 6px; text-align: right; font-size: 9px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${formatAmountWithComma(cTotals.totalBDT)}</td>
+                <td style="padding: 3px 6px; text-align: right; font-size: 10.5px; font-weight: 800; color: #0f766e;" class="num-font">${cTotals.totalUSD > 0 ? `$ ${formatAmountWithComma(cTotals.totalUSD)}` : '—'}</td>
+                <td style="padding: 3px 6px; text-align: right; font-size: 11px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${formatAmountWithComma(cTotals.totalBDT)}</td>
                 <td style="padding: 3px; text-align: center;">${statusPillHtml}</td>
             </tr>
         `;
@@ -145,22 +145,22 @@ function generateLCPaginationParts(consignment, lcBills, summary, settings, bann
     const page1ExtraHtml = `
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px;">
             <div style="background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার সংখ্যা</div>
-                <div style="font-size: 11px; font-weight: 900; color: #0284c7;">${summary.containerCount} টি কন্টেইনার</div>
-                <div style="font-size: 6.5px; font-weight: 700;">
+                <div style="font-size: 9.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার সংখ্যা</div>
+                <div style="font-size: 13px; font-weight: 900; color: #0284c7;">${summary.containerCount} টি কন্টেইনার</div>
+                <div style="font-size: 8.5px; font-weight: 700;">
                     <span style="color: #047857;">সমাপ্ত (শেষ): ${summary.closedCount} টি</span> |
                     <span style="color: #b45309;">চলমান (বাকি): ${summary.openCount} টি</span>
                 </div>
             </div>
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #15803d;">২. সর্বমোট বৈদেশিক মুদ্রা (ডলার)</div>
-                <div style="font-size: 11px; font-weight: 900; color: #059669;" class="num-font">$ ${totalUSDFormatted} ডলার</div>
-                <div style="font-size: 6.5px; color: #475569;">সমাপ্ত: $ ${formatAmountWithComma(summary.closedTotalUSD)} | চলমান: $ ${formatAmountWithComma(summary.openTotalUSD)}</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #15803d;">২. সর্বমোট বৈদেশিক মুদ্রা (ডলার)</div>
+                <div style="font-size: 13px; font-weight: 900; color: #059669;" class="num-font">$ ${totalUSDFormatted} ডলার</div>
+                <div style="font-size: 8.5px; color: #475569;">সমাপ্ত: $ ${formatAmountWithComma(summary.closedTotalUSD)} | চলমান: $ ${formatAmountWithComma(summary.openTotalUSD)}</div>
             </div>
             <div style="background: #fef2f2; border: 1.5px solid #ef4444; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 800; color: #991b1b;">৩. সর্বমোট এলসি মার্জিন ও ব্যাংক খরচ</div>
-                <div style="font-size: 11.5px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${totalBDTFormatted}</div>
-                <div style="font-size: 6.5px; color: #7f1d1d;">সমাপ্ত: ৳ ${formatAmountWithComma(summary.closedTotalBDT)} | চলমান: ৳ ${formatAmountWithComma(summary.openTotalBDT)}</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #991b1b;">৩. সর্বমোট এলসি মার্জিন ও ব্যাংক খরচ</div>
+                <div style="font-size: 13.5px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${totalBDTFormatted}</div>
+                <div style="font-size: 8.5px; color: #7f1d1d;">সমাপ্ত: ৳ ${formatAmountWithComma(summary.closedTotalBDT)} | চলমান: ৳ ${formatAmountWithComma(summary.openTotalBDT)}</div>
             </div>
         </div>
     `;
@@ -181,19 +181,19 @@ function generateLCPaginationParts(consignment, lcBills, summary, settings, bann
 
     const tableFooterRowsHtml = `
         <tr style="background: #0f172a; color: #ffffff; font-weight: 900;">
-            <td colspan="4" style="padding: 5px 6px; text-align: right; font-size: 9px; color: #f8fafc;">সর্বমোট কন্টেইনার এলসি ও ব্যাংক খরচ (১ হতে ${summary.containerCount} নং):</td>
-            <td style="padding: 5px 6px; text-align: right; font-size: 9.5px; color: #5eead4;" class="num-font">$ ${totalUSDFormatted}</td>
-            <td style="padding: 5px 6px; text-align: right; font-size: 10px; color: #fca5a5;" class="num-font">৳ ${totalBDTFormatted}</td>
-            <td style="padding: 5px 4px; text-align: center; font-size: 8px; color: #f8fafc;">সর্বমোট</td>
+            <td colspan="4" style="padding: 5px 6px; text-align: right; font-size: 11px; color: #f8fafc;">সর্বমোট কন্টেইনার এলসি ও ব্যাংক খরচ (১ হতে ${summary.containerCount} নং):</td>
+            <td style="padding: 5px 6px; text-align: right; font-size: 11.5px; color: #5eead4;" class="num-font">$ ${totalUSDFormatted}</td>
+            <td style="padding: 5px 6px; text-align: right; font-size: 12px; color: #fca5a5;" class="num-font">৳ ${totalBDTFormatted}</td>
+            <td style="padding: 5px 4px; text-align: center; font-size: 10px; color: #f8fafc;">সর্বমোট</td>
         </tr>
     `;
 
     const summaryHtml = `
         <div class="page-break-avoid" style="margin-top: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px;">
-            <div style="font-size: 8.5px; color: #334155; margin-bottom: 3px;">
+            <div style="font-size: 10.5px; color: #334155; margin-bottom: 3px;">
                 <strong>কথায়:</strong> <span style="color: #b91c1c; font-weight: bold;">${escapeHTML(amountInWords)} টাকা মাত্র</span>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 3px; font-size: 7.5px; color: #475569;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 3px; font-size: 9.5px; color: #475569;">
                 <span>সমাপ্ত (${summary.closedCount}টি): <strong class="num-font">৳ ${formatAmountWithComma(summary.closedTotalBDT)}</strong> · চলমান (${summary.openCount}টি): <strong class="num-font">৳ ${formatAmountWithComma(summary.openTotalBDT)}</strong> · মোট কিস্তি: <strong class="num-font">${summary.totalPaymentsCount} টি</strong></span>
                 <span style="color: #6d28d9; font-weight: 800;">সমন্বিত ৪-স্তর হিসাবের জন্য পাতা ০০০৬ দেখুন</span>
             </div>
@@ -203,16 +203,16 @@ function generateLCPaginationParts(consignment, lcBills, summary, settings, bann
     const signatureHtml = `
         <div class="print-sig-block" style="margin-top: 30px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     প্রস্তুতকারক (হিসাব বিভাগ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     এলসি নিরীক্ষক (ব্যাংক ইনচার্জ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     পার্টনার অনুমোদন
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     মোহাম্মদ এমরান (স্বত্বাধিকারী)
                 </div>
             </div>

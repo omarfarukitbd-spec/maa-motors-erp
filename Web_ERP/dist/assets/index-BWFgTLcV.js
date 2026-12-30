@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/receipt-engine-BQ7PMr6D.js","assets/rolldown-runtime-Dd_uD5pT.js","assets/dao-vTQ5Se06.js","assets/vendor-firebase-BClu8lYp.js","assets/vendor-3SwtfBWZ.js","assets/vendor-CwbMEznW.css","assets/ui-helpers-BA8fJYbk.js","assets/vendor-ui-n4g2UPZQ.js","assets/vendor-ui-CveviJq_.css","assets/vendor-excel-Cd8Spm_A.js","assets/memo-print-page-k5YmaRNX.js","assets/bulk-memo-matcher-BbdkxKLn.js","assets/audit-CMrffTOp.js","assets/statement-print-C-ZoGPyC.js","assets/zone-report-tagada-B3YcgHle.js","assets/banking-anchor-modal-C4DGmcTc.js","assets/boss-live-card-Q9f9QdjZ.js","assets/boss-google-connect-Di-aoGwe.js","assets/account-healing-jj82hrE_.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/receipt-engine-BQ7PMr6D.js","assets/rolldown-runtime-Dd_uD5pT.js","assets/dao-vTQ5Se06.js","assets/vendor-firebase-BClu8lYp.js","assets/vendor-3SwtfBWZ.js","assets/vendor-CwbMEznW.css","assets/ui-helpers-BA8fJYbk.js","assets/vendor-ui-n4g2UPZQ.js","assets/vendor-ui-CveviJq_.css","assets/vendor-excel-Cd8Spm_A.js","assets/memo-print-page-k5YmaRNX.js","assets/bulk-memo-matcher-F-7d9T41.js","assets/audit-CMrffTOp.js","assets/statement-print-C-ZoGPyC.js","assets/zone-report-tagada-B3YcgHle.js","assets/banking-anchor-modal-C4DGmcTc.js","assets/boss-live-card-RArMDUFw.js","assets/boss-google-connect-Cz6RRwZa.js","assets/account-healing-jj82hrE_.js"])))=>i.map(i=>d[i]);
 import{i as e,n as t}from"./rolldown-runtime-Dd_uD5pT.js";import{t as n}from"./vendor-firebase-BClu8lYp.js";import{n as r,t as i}from"./vendor-3SwtfBWZ.js";import{a,c as o,f as s,h as c,i as l,l as u,m as d,n as f,o as p,p as m,r as h,s as g,u as _}from"./dao-vTQ5Se06.js";import{A as v,C as y,D as b,E as x,F as S,I as C,M as w,N as T,O as E,P as D,S as O,T as k,_ as ee,a as te,b as A,c as j,d as ne,f as re,g as ie,h as ae,j as oe,k as se,l as M,m as ce,n as le,o as ue,p as de,r as fe,s as pe,u as me,v as he,w as ge,x as N,y as _e}from"./audit-CMrffTOp.js";import{C as P,S as F,_ as I,a as ve,b as L,d as R,f as z,h as ye,i as be,m as B,n as xe,o as V,r as Se,s as H,u as Ce,v as we,y as U}from"./ui-helpers-BA8fJYbk.js";import{n as Te,t as Ee}from"./vendor-ui-n4g2UPZQ.js";import{n as De,r as Oe,t as ke}from"./vendor-excel-Cd8Spm_A.js";(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var W={currentUserRole:null,currentUserEmail:null,currentView:`dashboard`,permissions:{},shopName:`M/S. Maa Motors`,shopOwner:`Mohammed Amran`};window.AppState=W;var G=e(Te());function Ae(){typeof window>`u`||window._customerHotkeysInitialized||(window._customerHotkeysInitialized=!0,window.addEventListener(`keydown`,je,!0),document.addEventListener(`keydown`,Me))}function je(e){if(G.default.isVisible()){let t=document.activeElement?.tagName?.toLowerCase();if(t===`input`||t===`textarea`||document.activeElement?.isContentEditable)return;let n=e.key.toLowerCase();if(n===`y`&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();let t=G.default.getConfirmButton();t&&!t.disabled&&t.click();return}if(n===`n`&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();let t=G.default.getCancelButton();t&&!t.disabled&&t.click();return}}if((e.ctrlKey||e.metaKey)&&e.key===`Enter`){let t=document.getElementById(`add-customer-form`),n=document.getElementById(`save-cust-btn`);if(t&&!t.classList.contains(`hidden`)&&n&&!n.disabled&&window.saveNewCustomer){e.preventDefault(),window.saveNewCustomer();return}}if(e.key===`Escape`){let t=document.getElementById(`add-customer-form`);if(t&&!t.classList.contains(`hidden`)){e.preventDefault(),window.toggleAddCustomerForm&&window.toggleAddCustomerForm();return}}if(e.altKey&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey)switch(e.key.toLowerCase()){case`n`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Ne();break;case`s`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Pe();break;case`z`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Fe();break;case`h`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Be();break;case`e`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Ie();break;case`d`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Le();break;case`w`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),Re();break;case`m`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),ze();break;case`p`:e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation(),window.printFilteredCustomerList&&window.printFilteredCustomerList()}}function Me(e){if(e.key!==`Enter`||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||G.default.isVisible())return;let t=e.target;if(!t)return;let n=document.getElementById(`add-customer-form`);!n||!n.contains(t)||(t.id===`cust-date`?(e.preventDefault(),document.getElementById(`cust-name`)?.focus()):t.id===`cust-name`?(e.preventDefault(),document.getElementById(`cust-address`)?.focus()):t.id===`cust-address`?(e.preventDefault(),document.getElementById(`cust-phone`)?.focus()):t.id===`cust-phone`?(e.preventDefault(),document.getElementById(`cust-initial-balance`)?.focus()):t.id===`cust-initial-balance`?(e.preventDefault(),document.getElementById(`cust-zone-select`)?.focus()):t.id===`cust-zone-select`&&(e.preventDefault(),document.getElementById(`save-cust-btn`)?.focus()))}function Ne(){let e=document.getElementById(`add-customer-form`);e&&(typeof window.toggleAddCustomerForm==`function`?window.toggleAddCustomerForm():e.classList.toggle(`hidden`),e.classList.contains(`hidden`)||setTimeout(()=>{let e=document.getElementById(`cust-name`);e&&(e.focus(),V(`নতুন কাস্টমার ফর্ম প্রস্তুত (Alt+N)`,`info`,1e3))},120))}function Pe(){let e=document.getElementById(`cust-search-input`);e&&(e.focus(),e.select(),V(`কাস্টমার সার্চ সক্রিয় (Alt+S)`,`info`,1e3))}function Fe(){let e=document.getElementById(`cust-filter-zone`);e&&(e.focus(),V(`জোন ফিল্টার সক্রিয় (Alt+Z)`,`info`,1e3))}function Ie(){let e=document.querySelector(`#customer-list tr`);if(!e)return V(`এডিট করার মতো কাস্টমার পাওয়া যায়নি`,`warning`);let t=e.querySelector(`button[title*="এডিট"]`);t&&(t.click(),V(`কাস্টমার এডিট মোড খোলা হয়েছে`,`info`))}function Le(){let e=document.querySelector(`#customer-list tr`);if(!e)return V(`ডিলেট করার মতো কাস্টমার পাওয়া যায়নি`,`warning`);let t=e.querySelector(`button[title*="ডিলেট"]`);t&&t.click()}function Re(){let e=document.querySelector(`#customer-list tr`);if(!e)return V(`কাস্টমার পাওয়া যায়নি`,`warning`);let t=e.querySelector(`button[title*="WhatsApp"]`);t&&t.click()}function ze(){let e=document.querySelector(`#customer-list tr`);if(!e)return V(`কাস্টমার পাওয়া যায়নি`,`warning`);let t=e.querySelector(`button[title*="SMS"], button[title*="রিমাইন্ডার"]`);t&&t.click()}function Be(){G.default.fire({title:`<div class="flex items-center justify-center gap-2.5 font-bn font-black text-xl text-white"><i class="fa-solid fa-keyboard text-purple-400"></i><span>কাস্টমার কীবোর্ড গাইডলাইন (Zero-Mouse)</span></div>`,html:`
             <div class="text-left font-bn space-y-3.5 max-h-[65vh] overflow-y-auto custom-scrollbar pr-1">
                 <div class="p-2.5 bg-purple-500/10 border border-purple-500/20 rounded-2xl">
@@ -2507,7 +2507,7 @@ import{i as e,n as t}from"./rolldown-runtime-Dd_uD5pT.js";import{t as n}from"./v
                     </div>
                 </div>
             </div>
-        `,confirmButtonText:`<i class="fa-solid fa-check mr-2"></i>ঠিক আছে (Enter)`,customClass:{popup:`rounded-3xl bg-slate-950 border border-slate-700/80 shadow-2xl p-6 text-white`,confirmButton:`m3-btn-primary rounded-xl px-8 py-2.5 text-xs font-bold`}})}window.initLedgerHotkeys=Zr,window.showLedgerKeyboardGuide=ii,window.editLastTransaction=ti,window.deleteLastTransaction=ni,window.printLastTransaction=ri,window.focusCustomerSearch=ei;var ai={id:null,oldBill:0,oldPaid:0},oi=[],si={},ci=null,li=[],ui=[],di=1,fi=[],pi=null,mi=20,hi={currentLedgerTxns:oi,currentLedgerTxnsMap:si};async function gi(e=null,t=null,n=`reset`){let r=document.getElementById(`ledger-list`),i=document.getElementById(`ledger-list-mobile`),a=document.getElementById(`recent-txn-list`),s=document.getElementById(`ledger-pagination`);if(n===`reset`&&(ci=null,li=[],ui=[],di=1,fi=[],pi=null),t===null&&!e){let e=document.getElementById(`ledger-customer-select`);e&&e.value&&(t=e.value)}r&&(r.innerHTML=`<tr><td colspan="6" class="text-center py-12"><i class="fa-solid fa-spinner fa-spin mr-3 text-blue-500 text-xl"></i> লোডিং...</td></tr>`),i&&(i.innerHTML=`<div class="text-center py-10 text-slate-500 font-bold italic">লোডিং...</div>`);try{let i,c=null;if(e){let t=await o.getByVoucher(e);i={data:t,lastDoc:null,count:t.length},s&&s.classList.add(`hidden`)}else if(t){if(n===`reset`||pi!==t||fi.length===0){try{let e=await mr(t);e&&e.healed&&vi()}catch(e){console.error(`Ledger JIT Recon Error:`,e)}let e=await o.getByCustomer(t);e.sort((e,t)=>{let n=z(e.date||(e.createdAt?.toDate?e.createdAt.toDate():e.createdAt))||``,r=z(t.date||(t.createdAt?.toDate?t.createdAt.toDate():t.createdAt))||``;if(n!==r)return r.localeCompare(n);let i=String(e.voucherNo||``).trim().toUpperCase()===`OPENING`;if(i!==(String(t.voucherNo||``).trim().toUpperCase()===`OPENING`))return i?1:-1;let a=e.createdAt?.toMillis?e.createdAt.toMillis():0;return(t.createdAt?.toMillis?t.createdAt.toMillis():0)-a});let n=(M()||[]).find(e=>e.id===t),r=P(Number(n?.totalDue||0));e.forEach(e=>{e._runningBalance=r,r=P(r-((Number(e.bill)||0)-(Number(e.paid)||0)))}),fi=e,pi=t}let e=Math.max(0,(di-1)*mi),r=fi.slice(e,e+mi);if(i={data:r,lastDoc:null,count:r.length},c=r.length>0?r[0]._runningBalance:0,s){s.classList.remove(`hidden`);let t=document.getElementById(`current-page-display`);t&&(t.innerText=di);let n=document.getElementById(`prev-page`),r=document.getElementById(`next-page`);n&&(n.disabled=di<=1),r&&(r.disabled=e+mi>=fi.length)}}else{let e=[];if(a&&!r)return o.listenRecent(5,e=>yi(e,a));let t=n===`next`?ci:n===`prev`&&li.length>1?li[li.length-2]:null;if(i=await o.getByPage(mi,t,`createdAt`,`desc`,e),ci=i.lastDoc,n===`next`?t&&li.push(t):n===`prev`&&li.pop(),s){s.classList.remove(`hidden`);let e=document.getElementById(`current-page-display`);e&&(e.innerText=di);let t=document.getElementById(`prev-page`),n=document.getElementById(`next-page`);t&&(t.disabled=di===1),n&&(n.disabled=i.count<mi)}}let l=document.getElementById(`ledger-list`)||document.getElementById(`recent-txn-list`);if(!l)return;let u=yi(i.data,l,c);t&&u&&u.finalRunning!==void 0&&(ui[di]=u.finalRunning)}catch(e){_e(e,`লেনদেন লোড করতে সমস্যা হয়েছে`),r&&(r.innerHTML=`<tr><td colspan="6" class="text-center py-12 text-red-400">ডাটা লোড করতে সমস্যা হয়েছে</td></tr>`)}}function _i(e){ci=null,li=[],ui=[],di=1,fi=[],pi=null;let t=document.getElementById(`ledger-cust-phone`),n=document.getElementById(`ledger-cust-address`);if(e){let r=(M()||[]).find(t=>t.id===e);t&&(t.value=r?.phone||`মোবাইল নেই`),n&&(n.value=(r?.zone?`[${r.zone}] `:``)+(r?.address||`ঠিকানা নেই`))}else t&&(t.value=``),n&&(n.value=``);vi(),gi(null,e,`reset`)}function vi(){Lr()}function yi(e,t,n=null){return Rr(e,t,hi,n)}function bi(e,t){Fr(e,t,{loadCustomersForDropdown:Oi,loadRecentTransactions:gi,filterLedgerByCustomer:_i}),di=1,li=[],ui=[],ci=null,fi=[],pi=null}async function xi(){return Hr(ai,{filterLedgerByCustomer:_i},hi)}async function Si(e,t,n,r,i,a,o,s){return qr(e,t,n,r,i,a,o,s,hi)}async function Ci(e,t,n,r,i,a,o,s){return Jr(e,t,n,r,i,a,o,s,hi)}async function wi(e,t,n,r,i,a,o,s,c=``,l=null,u=``){return Ur(e,t,n,r,i,a,o,s,ai,c,l,u)}async function Ti(e,t,n,r){return Wr(e,t,n,r,{filterLedgerByCustomer:_i})}async function Ei(e,t){return Yr(e,t)}function Di(e){return Xr(e)}async function Oi(){let e=M();e.length||(me(),e=await a.getAll(`name`,`asc`));let t=document.getElementById(`ledger-customer-select`);t&&(t.innerHTML=`<option value="">-- সকল কাস্টমার --</option>`+e.map(e=>{let t=e.accountNo?`[${e.accountNo}] `:``;return`<option value="${e.id}" data-due="${e.totalDue||0}" data-phone="${e.phone||``}" data-address="${e.address||``}" data-zone="${e.zone||``}" data-name="${e.name}" data-acc="${e.accountNo||``}">${t}${e.name}</option>`}).join(``))}function ki(e=``){ur(e,{inputId:`ledger-cust-search-input`,selectId:`ledger-customer-select`,dropdownId:`ledger-cust-dropdown`,onSelect:e=>Ai(e)})}function Ai(e){let t=document.getElementById(`ledger-customer-select`),n=document.getElementById(`ledger-cust-search-input`),r=document.getElementById(`ledger-cust-search-clear`),i=document.getElementById(`ledger-cust-dropdown`),a=document.getElementById(`ledger-cust-phone`),o=document.getElementById(`ledger-cust-address`);t&&(t.value=e),ai.id&&ai.oldCid&&ai.oldCid!==e&&window.cancelLedgerEdit&&window.cancelLedgerEdit(!1);let s=(M()||[]).find(t=>t.id===e);n&&s&&(n.value=s.name||``,r&&r.classList.remove(`hidden`)),a&&(a.value=s?.phone||`মোবাইল নেই`),o&&(o.value=(s?.zone?`[${s.zone}] `:``)+(s?.address||`ঠিকানা নেই`)),i&&i.classList.add(`hidden`),_i(e),vi()}function ji(){ai.id&&window.cancelLedgerEdit&&window.cancelLedgerEdit(!1);let e=document.getElementById(`ledger-customer-select`);e&&(e.value=``,_i(``)),[`ledger-cust-search-input`,`ledger-cust-phone`,`ledger-cust-address`].forEach(e=>{let t=document.getElementById(e);t&&(t.value=``)}),document.getElementById(`ledger-cust-search-clear`)?.classList.add(`hidden`),document.getElementById(`ledger-cust-dropdown`)?.classList.add(`hidden`),vi()}typeof window<`u`&&(window._ledgerEditingRef=ai,window.cancelLedgerEdit=(e=!0)=>{ai.id=null,ai.oldCid=null,ai.oldBill=0,ai.oldPaid=0,ai.oldMemoPhotoUrl=null,window._ledgerEditingRef=ai,window._stagedLedgerMemo=null;let t=document.getElementById(`ledger-staged-memo-chip`);t&&t.classList.add(`hidden`);let n=document.getElementById(`ledger-memo-file-input`);n&&(n.value=``);let r=document.getElementById(`save-txn-btn`);r&&(r.innerText=`এন্ট্রি সেভ করুন`,r.className=`m3-btn-primary rounded-xl h-10 px-8 text-xs font-bold shadow-md shadow-blue-600/20`),document.getElementById(`cancel-edit-txn-btn`)?.classList.add(`hidden`),e&&([`ledger-bill`,`ledger-paid`,`ledger-voucher`,`ledger-notes`,`ledger-ref-memo`].forEach(e=>{let t=document.getElementById(e);t&&(t.value=``)}),window.resetLiveWords&&(window.resetLiveWords(`ledger-bill-words`),window.resetLiveWords(`ledger-paid-words`)),vi(),V(`এডিট বাতিল করা হয়েছে`,`info`))},window.viewMemoPhoto=async e=>{let t=hi.currentLedgerTxnsMap?.[e];if(!t||!t.memoPhotoUrl)try{t=await o.getById(e)}catch(e){console.error(`Fetch txn error for memo photo:`,e)}if(!t||!t.memoPhotoUrl){V(`এই লেনদেনের কোনো স্ক্যান মেমো পাওয়া যায়নি`,`error`);return}let{openMemoViewerModal:n}=await S(async()=>{let{openMemoViewerModal:e}=await Promise.resolve().then(()=>Wh);return{openMemoViewerModal:e}},void 0);await n({url:t.memoPhotoUrl,voucherNo:t.voucherNo,customerName:t.customerName,date:t.date,bill:t.bill,paid:t.paid,txnId:t.id,onUpdated:()=>{gi(null,document.getElementById(`ledger-customer-select`)?.value)}})},window.openBulkMemoMatcherModal=async()=>{let{openBulkMemoMatcherModal:e}=await S(async()=>{let{openBulkMemoMatcherModal:e}=await import(`./bulk-memo-matcher-BbdkxKLn.js`);return{openBulkMemoMatcherModal:e}},__vite__mapDeps([11,1,2,3,4,5,12,6,7,8,9]));await e()},window.promptAttachMemo=async(e,t=``,n=``)=>{let{openLateMemoUploadModal:r}=await S(async()=>{let{openLateMemoUploadModal:e}=await Promise.resolve().then(()=>Wh);return{openLateMemoUploadModal:e}},void 0);await r(e,t,n,()=>{V(`মেমো সফলভাবে সংযুক্ত করা হয়েছে`,`success`),gi(null,document.getElementById(`ledger-customer-select`)?.value)})},Object.assign(window,{loadRecentTransactions:gi,saveTransaction:xi,sendTxnSMS:Si,sendTxnWhatsApp:Ci,updateLedgerLiveText:vi,filterLedgerByCustomer:_i,editTransaction:wi,deleteTransaction:Ti,executePrint:Ei,choosePrintType:Di,filterLedgerCustomerSearch:ki,selectLedgerCustomer:Ai,clearLedgerCustomerSearch:ji,promptLinkMemoToLess:Gr}),window.changeLedgerPage=async e=>{let t=di;e===`next`?di++:di--;try{await gi(null,document.getElementById(`ledger-customer-select`)?.value,e)}catch{di=t}},window.toggleReceivedSection=()=>{let e=F(document.getElementById(`ledger-paid`)?.value||`0`);document.getElementById(`received-section`)?.classList.toggle(`hidden`,e<=0),document.getElementById(`ledger-standalone-save-strip`)?.classList.toggle(`hidden`,e>0)},window.setReceivedType=e=>{[`Bank`,`Cash`,`Less`].forEach(t=>{let n=document.getElementById(`recv-`+t.toLowerCase()+`-btn`);n&&(t===e?(n.classList.add(`bg-emerald-600`,`text-white`),n.classList.remove(`text-slate-400`,`bg-blue-600`)):(n.classList.remove(`bg-emerald-600`,`bg-blue-600`,`text-white`),n.classList.add(`text-slate-400`)))});let t=document.getElementById(`lbl-recv-from`),n=document.getElementById(`recv-input-wrapper`);t&&n&&(e===`Bank`?(t.innerText=`ব্যাংক অ্যাকাউন্ট (Bank Name)`,n.innerHTML=`<select id="ledger-received-from" class="m3-field py-1 text-xs bg-slate-950/80 h-9 flex-1 cursor-pointer">${window.cachedBanksHtml||`<option value="">-- ব্যাংক নির্বাচন করুন --</option>`}</select><button type="button" onclick="window.quickEditBank && window.quickEditBank()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="এডিট"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="window.quickAddBank && window.quickAddBank()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="নতুন"><i class="fa-solid fa-plus text-xs"></i></button>`):e===`Cash`?(t.innerText=`কার মাধ্যমে জমা (Cash Receiver)`,n.innerHTML=`<select id="ledger-received-from" class="m3-field py-1 text-xs bg-slate-950/80 h-9 flex-1 cursor-pointer">${window.cachedCashHtml||`<option value="">-- ক্যাশ রিসিভার নির্বাচন করুন --</option>`}</select><button type="button" onclick="window.quickEditCashCollector && window.quickEditCashCollector()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="এডিট"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="window.quickAddCashCollector && window.quickAddCashCollector()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="নতুন"><i class="fa-solid fa-plus text-xs"></i></button>`):(t.innerHTML=`<span class="text-purple-400 font-bold">মূল মেমো নং ও ছাড়ের বিবরণ</span> <span class="text-[9px] text-purple-300/80 font-normal">(অফলাইন মেমো রেফারেন্স)</span>`,n.innerHTML=`
+        `,confirmButtonText:`<i class="fa-solid fa-check mr-2"></i>ঠিক আছে (Enter)`,customClass:{popup:`rounded-3xl bg-slate-950 border border-slate-700/80 shadow-2xl p-6 text-white`,confirmButton:`m3-btn-primary rounded-xl px-8 py-2.5 text-xs font-bold`}})}window.initLedgerHotkeys=Zr,window.showLedgerKeyboardGuide=ii,window.editLastTransaction=ti,window.deleteLastTransaction=ni,window.printLastTransaction=ri,window.focusCustomerSearch=ei;var ai={id:null,oldBill:0,oldPaid:0},oi=[],si={},ci=null,li=[],ui=[],di=1,fi=[],pi=null,mi=20,hi={currentLedgerTxns:oi,currentLedgerTxnsMap:si};async function gi(e=null,t=null,n=`reset`){let r=document.getElementById(`ledger-list`),i=document.getElementById(`ledger-list-mobile`),a=document.getElementById(`recent-txn-list`),s=document.getElementById(`ledger-pagination`);if(n===`reset`&&(ci=null,li=[],ui=[],di=1,fi=[],pi=null),t===null&&!e){let e=document.getElementById(`ledger-customer-select`);e&&e.value&&(t=e.value)}r&&(r.innerHTML=`<tr><td colspan="6" class="text-center py-12"><i class="fa-solid fa-spinner fa-spin mr-3 text-blue-500 text-xl"></i> লোডিং...</td></tr>`),i&&(i.innerHTML=`<div class="text-center py-10 text-slate-500 font-bold italic">লোডিং...</div>`);try{let i,c=null;if(e){let t=await o.getByVoucher(e);i={data:t,lastDoc:null,count:t.length},s&&s.classList.add(`hidden`)}else if(t){if(n===`reset`||pi!==t||fi.length===0){try{let e=await mr(t);e&&e.healed&&vi()}catch(e){console.error(`Ledger JIT Recon Error:`,e)}let e=await o.getByCustomer(t);e.sort((e,t)=>{let n=z(e.date||(e.createdAt?.toDate?e.createdAt.toDate():e.createdAt))||``,r=z(t.date||(t.createdAt?.toDate?t.createdAt.toDate():t.createdAt))||``;if(n!==r)return r.localeCompare(n);let i=String(e.voucherNo||``).trim().toUpperCase()===`OPENING`;if(i!==(String(t.voucherNo||``).trim().toUpperCase()===`OPENING`))return i?1:-1;let a=e.createdAt?.toMillis?e.createdAt.toMillis():0;return(t.createdAt?.toMillis?t.createdAt.toMillis():0)-a});let n=(M()||[]).find(e=>e.id===t),r=P(Number(n?.totalDue||0));e.forEach(e=>{e._runningBalance=r,r=P(r-((Number(e.bill)||0)-(Number(e.paid)||0)))}),fi=e,pi=t}let e=Math.max(0,(di-1)*mi),r=fi.slice(e,e+mi);if(i={data:r,lastDoc:null,count:r.length},c=r.length>0?r[0]._runningBalance:0,s){s.classList.remove(`hidden`);let t=document.getElementById(`current-page-display`);t&&(t.innerText=di);let n=document.getElementById(`prev-page`),r=document.getElementById(`next-page`);n&&(n.disabled=di<=1),r&&(r.disabled=e+mi>=fi.length)}}else{let e=[];if(a&&!r)return o.listenRecent(5,e=>yi(e,a));let t=n===`next`?ci:n===`prev`&&li.length>1?li[li.length-2]:null;if(i=await o.getByPage(mi,t,`createdAt`,`desc`,e),ci=i.lastDoc,n===`next`?t&&li.push(t):n===`prev`&&li.pop(),s){s.classList.remove(`hidden`);let e=document.getElementById(`current-page-display`);e&&(e.innerText=di);let t=document.getElementById(`prev-page`),n=document.getElementById(`next-page`);t&&(t.disabled=di===1),n&&(n.disabled=i.count<mi)}}let l=document.getElementById(`ledger-list`)||document.getElementById(`recent-txn-list`);if(!l)return;let u=yi(i.data,l,c);t&&u&&u.finalRunning!==void 0&&(ui[di]=u.finalRunning)}catch(e){_e(e,`লেনদেন লোড করতে সমস্যা হয়েছে`),r&&(r.innerHTML=`<tr><td colspan="6" class="text-center py-12 text-red-400">ডাটা লোড করতে সমস্যা হয়েছে</td></tr>`)}}function _i(e){ci=null,li=[],ui=[],di=1,fi=[],pi=null;let t=document.getElementById(`ledger-cust-phone`),n=document.getElementById(`ledger-cust-address`);if(e){let r=(M()||[]).find(t=>t.id===e);t&&(t.value=r?.phone||`মোবাইল নেই`),n&&(n.value=(r?.zone?`[${r.zone}] `:``)+(r?.address||`ঠিকানা নেই`))}else t&&(t.value=``),n&&(n.value=``);vi(),gi(null,e,`reset`)}function vi(){Lr()}function yi(e,t,n=null){return Rr(e,t,hi,n)}function bi(e,t){Fr(e,t,{loadCustomersForDropdown:Oi,loadRecentTransactions:gi,filterLedgerByCustomer:_i}),di=1,li=[],ui=[],ci=null,fi=[],pi=null}async function xi(){return Hr(ai,{filterLedgerByCustomer:_i},hi)}async function Si(e,t,n,r,i,a,o,s){return qr(e,t,n,r,i,a,o,s,hi)}async function Ci(e,t,n,r,i,a,o,s){return Jr(e,t,n,r,i,a,o,s,hi)}async function wi(e,t,n,r,i,a,o,s,c=``,l=null,u=``){return Ur(e,t,n,r,i,a,o,s,ai,c,l,u)}async function Ti(e,t,n,r){return Wr(e,t,n,r,{filterLedgerByCustomer:_i})}async function Ei(e,t){return Yr(e,t)}function Di(e){return Xr(e)}async function Oi(){let e=M();e.length||(me(),e=await a.getAll(`name`,`asc`));let t=document.getElementById(`ledger-customer-select`);t&&(t.innerHTML=`<option value="">-- সকল কাস্টমার --</option>`+e.map(e=>{let t=e.accountNo?`[${e.accountNo}] `:``;return`<option value="${e.id}" data-due="${e.totalDue||0}" data-phone="${e.phone||``}" data-address="${e.address||``}" data-zone="${e.zone||``}" data-name="${e.name}" data-acc="${e.accountNo||``}">${t}${e.name}</option>`}).join(``))}function ki(e=``){ur(e,{inputId:`ledger-cust-search-input`,selectId:`ledger-customer-select`,dropdownId:`ledger-cust-dropdown`,onSelect:e=>Ai(e)})}function Ai(e){let t=document.getElementById(`ledger-customer-select`),n=document.getElementById(`ledger-cust-search-input`),r=document.getElementById(`ledger-cust-search-clear`),i=document.getElementById(`ledger-cust-dropdown`),a=document.getElementById(`ledger-cust-phone`),o=document.getElementById(`ledger-cust-address`);t&&(t.value=e),ai.id&&ai.oldCid&&ai.oldCid!==e&&window.cancelLedgerEdit&&window.cancelLedgerEdit(!1);let s=(M()||[]).find(t=>t.id===e);n&&s&&(n.value=s.name||``,r&&r.classList.remove(`hidden`)),a&&(a.value=s?.phone||`মোবাইল নেই`),o&&(o.value=(s?.zone?`[${s.zone}] `:``)+(s?.address||`ঠিকানা নেই`)),i&&i.classList.add(`hidden`),_i(e),vi()}function ji(){ai.id&&window.cancelLedgerEdit&&window.cancelLedgerEdit(!1);let e=document.getElementById(`ledger-customer-select`);e&&(e.value=``,_i(``)),[`ledger-cust-search-input`,`ledger-cust-phone`,`ledger-cust-address`].forEach(e=>{let t=document.getElementById(e);t&&(t.value=``)}),document.getElementById(`ledger-cust-search-clear`)?.classList.add(`hidden`),document.getElementById(`ledger-cust-dropdown`)?.classList.add(`hidden`),vi()}typeof window<`u`&&(window._ledgerEditingRef=ai,window.cancelLedgerEdit=(e=!0)=>{ai.id=null,ai.oldCid=null,ai.oldBill=0,ai.oldPaid=0,ai.oldMemoPhotoUrl=null,window._ledgerEditingRef=ai,window._stagedLedgerMemo=null;let t=document.getElementById(`ledger-staged-memo-chip`);t&&t.classList.add(`hidden`);let n=document.getElementById(`ledger-memo-file-input`);n&&(n.value=``);let r=document.getElementById(`save-txn-btn`);r&&(r.innerText=`এন্ট্রি সেভ করুন`,r.className=`m3-btn-primary rounded-xl h-10 px-8 text-xs font-bold shadow-md shadow-blue-600/20`),document.getElementById(`cancel-edit-txn-btn`)?.classList.add(`hidden`),e&&([`ledger-bill`,`ledger-paid`,`ledger-voucher`,`ledger-notes`,`ledger-ref-memo`].forEach(e=>{let t=document.getElementById(e);t&&(t.value=``)}),window.resetLiveWords&&(window.resetLiveWords(`ledger-bill-words`),window.resetLiveWords(`ledger-paid-words`)),vi(),V(`এডিট বাতিল করা হয়েছে`,`info`))},window.viewMemoPhoto=async e=>{let t=hi.currentLedgerTxnsMap?.[e];if(!t||!t.memoPhotoUrl)try{t=await o.getById(e)}catch(e){console.error(`Fetch txn error for memo photo:`,e)}if(!t||!t.memoPhotoUrl){V(`এই লেনদেনের কোনো স্ক্যান মেমো পাওয়া যায়নি`,`error`);return}let{openMemoViewerModal:n}=await S(async()=>{let{openMemoViewerModal:e}=await Promise.resolve().then(()=>Wh);return{openMemoViewerModal:e}},void 0);await n({url:t.memoPhotoUrl,voucherNo:t.voucherNo,customerName:t.customerName,date:t.date,bill:t.bill,paid:t.paid,txnId:t.id,onUpdated:()=>{gi(null,document.getElementById(`ledger-customer-select`)?.value)}})},window.openBulkMemoMatcherModal=async()=>{let{openBulkMemoMatcherModal:e}=await S(async()=>{let{openBulkMemoMatcherModal:e}=await import(`./bulk-memo-matcher-F-7d9T41.js`);return{openBulkMemoMatcherModal:e}},__vite__mapDeps([11,1,2,3,4,5,12,6,7,8,9]));await e()},window.promptAttachMemo=async(e,t=``,n=``)=>{let{openLateMemoUploadModal:r}=await S(async()=>{let{openLateMemoUploadModal:e}=await Promise.resolve().then(()=>Wh);return{openLateMemoUploadModal:e}},void 0);await r(e,t,n,()=>{V(`মেমো সফলভাবে সংযুক্ত করা হয়েছে`,`success`),gi(null,document.getElementById(`ledger-customer-select`)?.value)})},Object.assign(window,{loadRecentTransactions:gi,saveTransaction:xi,sendTxnSMS:Si,sendTxnWhatsApp:Ci,updateLedgerLiveText:vi,filterLedgerByCustomer:_i,editTransaction:wi,deleteTransaction:Ti,executePrint:Ei,choosePrintType:Di,filterLedgerCustomerSearch:ki,selectLedgerCustomer:Ai,clearLedgerCustomerSearch:ji,promptLinkMemoToLess:Gr}),window.changeLedgerPage=async e=>{let t=di;e===`next`?di++:di--;try{await gi(null,document.getElementById(`ledger-customer-select`)?.value,e)}catch{di=t}},window.toggleReceivedSection=()=>{let e=F(document.getElementById(`ledger-paid`)?.value||`0`);document.getElementById(`received-section`)?.classList.toggle(`hidden`,e<=0),document.getElementById(`ledger-standalone-save-strip`)?.classList.toggle(`hidden`,e>0)},window.setReceivedType=e=>{[`Bank`,`Cash`,`Less`].forEach(t=>{let n=document.getElementById(`recv-`+t.toLowerCase()+`-btn`);n&&(t===e?(n.classList.add(`bg-emerald-600`,`text-white`),n.classList.remove(`text-slate-400`,`bg-blue-600`)):(n.classList.remove(`bg-emerald-600`,`bg-blue-600`,`text-white`),n.classList.add(`text-slate-400`)))});let t=document.getElementById(`lbl-recv-from`),n=document.getElementById(`recv-input-wrapper`);t&&n&&(e===`Bank`?(t.innerText=`ব্যাংক অ্যাকাউন্ট (Bank Name)`,n.innerHTML=`<select id="ledger-received-from" class="m3-field py-1 text-xs bg-slate-950/80 h-9 flex-1 cursor-pointer">${window.cachedBanksHtml||`<option value="">-- ব্যাংক নির্বাচন করুন --</option>`}</select><button type="button" onclick="window.quickEditBank && window.quickEditBank()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="এডিট"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="window.quickAddBank && window.quickAddBank()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="নতুন"><i class="fa-solid fa-plus text-xs"></i></button>`):e===`Cash`?(t.innerText=`কার মাধ্যমে জমা (Cash Receiver)`,n.innerHTML=`<select id="ledger-received-from" class="m3-field py-1 text-xs bg-slate-950/80 h-9 flex-1 cursor-pointer">${window.cachedCashHtml||`<option value="">-- ক্যাশ রিসিভার নির্বাচন করুন --</option>`}</select><button type="button" onclick="window.quickEditCashCollector && window.quickEditCashCollector()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="এডিট"><i class="fa-solid fa-pen text-xs"></i></button><button type="button" onclick="window.quickAddCashCollector && window.quickAddCashCollector()" class="w-9 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl transition-all flex items-center justify-center shrink-0 cursor-pointer" title="নতুন"><i class="fa-solid fa-plus text-xs"></i></button>`):(t.innerHTML=`<span class="text-purple-400 font-bold">মূল মেমো নং ও ছাড়ের বিবরণ</span> <span class="text-[9px] text-purple-300/80 font-normal">(অফলাইন মেমো রেফারেন্স)</span>`,n.innerHTML=`
                     <div class="flex gap-1.5 w-full items-center">
                         <input type="text" id="ledger-ref-memo" placeholder="মেমো নং (যেমন: 146)" class="w-28 bg-slate-950/90 border border-purple-500/50 rounded-xl h-9 px-2 text-xs font-mono font-black text-cyan-400 outline-none focus:border-purple-400 shrink-0 shadow-inner" title="কোন মূল মেমো থেকে লেস কাটা হচ্ছে">
                         <input type="text" id="ledger-received-from" placeholder="ছাড়/মাল ফেরতের বিবরণ..." class="m3-field py-1 text-xs bg-slate-950/80 h-9 flex-1">
@@ -9191,7 +9191,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
         .remittance-table {
             width: 100% !important;
             border-collapse: collapse !important;
-            font-size: 8.5px !important;
+            font-size: 10.5px !important;
             border: 1.5px solid #334155 !important;
         }
         .remittance-table th {
@@ -9199,7 +9199,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 3.5px 4px !important;
-            font-size: 8px !important;
+            font-size: 10px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -9208,7 +9208,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
-    `,s=rf(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`remittance-table`,tableStyle:`width:100%;border-collapse:collapse;font-size:8.5px;border:1.5px solid #334155;`,sheetPadding:`6mm 10mm`,formattedDate:H(R())});await B(c,o,i)}function rf(e,t,n,r,i){let a=L(n.stage1.aed),o=L(n.stage1.bdt),s=L(n.stage2.aed),c=L(n.stage2.bdt),l=L(n.stage3.aed),u=L(n.stage3.bdt),d=L(n.grandTotal.aed),f=L(n.grandTotal.bdt),p=L(n.session2026.aed),m=L(n.session2026.bdt),h=(!e?.id||e.id===`CONSIGNMENT-01`)&&!n.isRollover,g=h?`13/10/2026`:n.stage2.dates||`প্রারম্ভিক`,_=h?`সাবেক (পূর্ববর্তী কিউমুলেটিভ ব্যালেন্স)`:n.isRollover?`সাবেক (পূর্ববর্তী কনসোলমেন্ট থেকে স্থানান্তরিত ব্যালেন্স)`:`প্রারম্ভিক ব্যালেন্স (B/F)`,v=h?`১. পর্যায় ১ (২০২৫ ইনভেস্ট)`:`১. পূর্ববর্তী স্থিতি / পর্যায় ১`,y=h?`২. পর্যায় ২ সাবেক (২০২৬ সাবেক)`:`২. প্রারম্ভিক ব্যালেন্স (সাবেক B/F)`,b=h?`৪. ১ম কনসোলমেন্ট সর্বমোট তহবিল`:`৪. চলমান সেশন সর্বমোট তহবিল`,x=h?`২০২৬ সেশনের মোট তহবিল (সাবেক সহ):`:`চলমান সেশনের মোট তহবিল (সাবেক সহ):`,S=h?`২০২৬ মোট`:`সেশন মোট`,C=h?`১ম কনসোলমেন্টের সর্বমোট তহবিল (পর্যায় ১ + ২ + ৩):`:`${U(e?.name||`চলমান সেশন`)} সর্বমোট তহবিল:`,w=[];return w.push(`
+    `,s=rf(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`remittance-table`,tableStyle:`width:100%;border-collapse:collapse;font-size:10.5px;border:1.5px solid #334155;`,sheetPadding:`6mm 10mm`,formattedDate:H(R())});await B(c,o,i)}function rf(e,t,n,r,i){let a=L(n.stage1.aed),o=L(n.stage1.bdt),s=L(n.stage2.aed),c=L(n.stage2.bdt),l=L(n.stage3.aed),u=L(n.stage3.bdt),d=L(n.grandTotal.aed),f=L(n.grandTotal.bdt),p=L(n.session2026.aed),m=L(n.session2026.bdt),h=(!e?.id||e.id===`CONSIGNMENT-01`)&&!n.isRollover,g=h?`13/10/2026`:n.stage2.dates||`প্রারম্ভিক`,_=h?`সাবেক (পূর্ববর্তী কিউমুলেটিভ ব্যালেন্স)`:n.isRollover?`সাবেক (পূর্ববর্তী কনসোলমেন্ট থেকে স্থানান্তরিত ব্যালেন্স)`:`প্রারম্ভিক ব্যালেন্স (B/F)`,v=h?`১. পর্যায় ১ (২০২৫ ইনভেস্ট)`:`১. পূর্ববর্তী স্থিতি / পর্যায় ১`,y=h?`২. পর্যায় ২ সাবেক (২০২৬ সাবেক)`:`২. প্রারম্ভিক ব্যালেন্স (সাবেক B/F)`,b=h?`৪. ১ম কনসোলমেন্ট সর্বমোট তহবিল`:`৪. চলমান সেশন সর্বমোট তহবিল`,x=h?`২০২৬ সেশনের মোট তহবিল (সাবেক সহ):`:`চলমান সেশনের মোট তহবিল (সাবেক সহ):`,S=h?`২০২৬ মোট`:`সেশন মোট`,C=h?`১ম কনসোলমেন্টের সর্বমোট তহবিল (পর্যায় ১ + ২ + ৩):`:`${U(e?.name||`চলমান সেশন`)} সর্বমোট তহবিল:`,w=[];return w.push(`
         <tr style="background: #eff6ff; font-weight: 700;">
             <td style="text-align: center; color: #0284c7; font-weight: 800; padding: 3px 4px; border: 1px solid #94a3b8;">০</td>
             <td style="text-align: center; font-weight: 600; padding: 3px 4px; border: 1px solid #94a3b8;" class="num-font">${U(g)}</td>
@@ -9216,7 +9216,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             <td style="text-align: center; font-weight: 700; color: #475569; padding: 3px 4px; border: 1px solid #94a3b8;" class="num-font">${Number(n.stage2.rate||0).toFixed(2)}</td>
             <td style="text-align: right; font-weight: 800; color: #059669; padding: 3px 4px; border: 1px solid #94a3b8;" class="num-font">${s}</td>
             <td style="text-align: right; font-weight: 800; color: #dc2626; padding: 3px 4px; border: 1px solid #94a3b8;" class="num-font">৳ ${c}</td>
-            <td style="text-align: center; padding: 3px 4px; border: 1px solid #94a3b8;"><span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 1px 4px; border-radius: 3px; font-size: 7.5px; font-weight: 700;">সাবেক শুরু</span></td>
+            <td style="text-align: center; padding: 3px 4px; border: 1px solid #94a3b8;"><span style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 1px 4px; border-radius: 3px; font-size: 9.5px; font-weight: 700;">সাবেক শুরু</span></td>
         </tr>
     `),t.forEach((e,t)=>{let n=L(P(F(e.aedAmount||0))),r=L(P(F(e.bdtAmount||0))),i=H(e.date),a=(F(e.rate)||0).toFixed(2),o=t%2==1?`background: #f8fafc;`:`background: #ffffff;`;w.push(`
             <tr style="${o}">
@@ -9226,7 +9226,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
                 <td style="text-align: center; font-weight: 700; color: #475569; padding: 2.5px 4px; border: 1px solid #94a3b8;" class="num-font">${a}</td>
                 <td style="text-align: right; font-weight: 800; color: #059669; padding: 2.5px 4px; border: 1px solid #94a3b8;" class="num-font">${n}</td>
                 <td style="text-align: right; font-weight: 800; color: #dc2626; padding: 2.5px 4px; border: 1px solid #94a3b8;" class="num-font">৳ ${r}</td>
-                <td style="text-align: center; padding: 2.5px 4px; border: 1px solid #94a3b8;"><span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 1px 4px; border-radius: 3px; font-size: 7.5px; font-weight: 700;">${U(e.status||`পরিশোধিত`)}</span></td>
+                <td style="text-align: center; padding: 2.5px 4px; border: 1px solid #94a3b8;"><span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 1px 4px; border-radius: 3px; font-size: 9.5px; font-weight: 700;">${U(e.status||`পরিশোধিত`)}</span></td>
             </tr>
         `)}),{rowsArray:w,page1HeaderHtml:`
         ${I(r,{title:i.motherTitle,pageLabel:`রেজিস্টার খাতা পাতা`,pageNo:i.pageNo||`০০০১`})}
@@ -9234,40 +9234,40 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,repeatHeaderHtml:we(i.motherTitle||`দুবাই টাকা পাঠানোর হিসাব বুক`,`রেজিস্টার খাতা পাতা: ${i.pageNo||`০০০১`}`),page1ExtraHtml:`
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 5px;">
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 2.5px solid #6366f1; border-radius: 4px; padding: 3px 5px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #64748b;">${v}</div>
-                <div class="num-font" style="font-size: 6.5px; font-weight: 700; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.stage1.dates)}</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #4f46e5; line-height: 1.2;">${a} AED</div>
-                <div style="font-size: 7px; color: #475569; font-weight: 600;">৳ ${o} (রেট: ${Number(n.stage1.rate||0).toFixed(2)})</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #64748b;">${v}</div>
+                <div class="num-font" style="font-size: 8.5px; font-weight: 700; color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.stage1.dates)}</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #4f46e5; line-height: 1.2;">${a} AED</div>
+                <div style="font-size: 9px; color: #475569; font-weight: 600;">৳ ${o} (রেট: ${Number(n.stage1.rate||0).toFixed(2)})</div>
             </div>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 2.5px solid #0284c7; border-radius: 4px; padding: 3px 5px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #64748b;">${y}</div>
-                <div class="num-font" style="font-size: 6.5px; font-weight: 700; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.stage2.dates||`প্রারম্ভিক`)}</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #0284c7; line-height: 1.2;">${s} AED</div>
-                <div style="font-size: 7px; color: #475569; font-weight: 600;">৳ ${c} (রেট: ${Number(n.stage2.rate||0).toFixed(2)})</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #64748b;">${y}</div>
+                <div class="num-font" style="font-size: 8.5px; font-weight: 700; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.stage2.dates||`প্রারম্ভিক`)}</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #0284c7; line-height: 1.2;">${s} AED</div>
+                <div style="font-size: 9px; color: #475569; font-weight: 600;">৳ ${c} (রেট: ${Number(n.stage2.rate||0).toFixed(2)})</div>
             </div>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 2.5px solid #059669; border-radius: 4px; padding: 3px 5px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #64748b;">৩. পর্যায় ৩ রানিং (${n.stage3.count} কিস্তি)</div>
-                <div class="num-font" style="font-size: 6.5px; font-weight: 700; color: #047857; background: #d1fae5; border: 1px solid #a7f3d0; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.stage3.dates)}</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #059669; line-height: 1.2;">${l} AED</div>
-                <div style="font-size: 7px; color: #475569; font-weight: 600;">৳ ${u} (গড়: ${Number(n.stage3.rate||0).toFixed(2)})</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #64748b;">৩. পর্যায় ৩ রানিং (${n.stage3.count} কিস্তি)</div>
+                <div class="num-font" style="font-size: 8.5px; font-weight: 700; color: #047857; background: #d1fae5; border: 1px solid #a7f3d0; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.stage3.dates)}</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #059669; line-height: 1.2;">${l} AED</div>
+                <div style="font-size: 9px; color: #475569; font-weight: 600;">৳ ${u} (গড়: ${Number(n.stage3.rate||0).toFixed(2)})</div>
             </div>
             <div style="background: #fffbeb; border: 1px solid #fde68a; border-left: 2.5px solid #d97706; border-radius: 4px; padding: 3px 5px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 800; color: #b45309;">${b}</div>
-                <div class="num-font" style="font-size: 6.5px; font-weight: 800; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.grandTotal.dates)}</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #b45309; line-height: 1.2;">${d} AED</div>
-                <div style="font-size: 7px; color: #92400e; font-weight: 700;">৳ ${f} (গড়: ${Number(n.grandTotal.rate||0).toFixed(2)})</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #b45309;">${b}</div>
+                <div class="num-font" style="font-size: 8.5px; font-weight: 800; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 3px; display: inline-block; padding: 0.5px 4px; margin: 1px 0;">${U(n.grandTotal.dates)}</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #b45309; line-height: 1.2;">${d} AED</div>
+                <div style="font-size: 9px; color: #92400e; font-weight: 700;">৳ ${f} (গড়: ${Number(n.grandTotal.rate||0).toFixed(2)})</div>
             </div>
         </div>
     `,tableColHeaderHtml:`
         <thead>
             <tr style="background: #1e293b; color: #ffffff;">
-                <th style="width: 4%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 8px;">নং</th>
-                <th style="width: 11%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 8px;">তারিখ</th>
-                <th style="width: 32%; padding: 3.5px 4px; border: 1px solid #334155; text-align: left; font-size: 8px;">বিবরণ / মারফত (Particulars)</th>
-                <th style="width: 9%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 8px;">রেট (Rate)</th>
-                <th style="width: 18%; padding: 3.5px 4px; border: 1px solid #334155; text-align: right; font-size: 8px;">দিরহাম (AED)</th>
-                <th style="width: 18%; padding: 3.5px 4px; border: 1px solid #334155; text-align: right; font-size: 8px;">টাকা (BDT / TK)</th>
-                <th style="width: 8%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 8px;">স্ট্যাটাস</th>
+                <th style="width: 4%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 10px;">নং</th>
+                <th style="width: 11%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 10px;">তারিখ</th>
+                <th style="width: 32%; padding: 3.5px 4px; border: 1px solid #334155; text-align: left; font-size: 10px;">বিবরণ / মারফত (Particulars)</th>
+                <th style="width: 9%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 10px;">রেট (Rate)</th>
+                <th style="width: 18%; padding: 3.5px 4px; border: 1px solid #334155; text-align: right; font-size: 10px;">দিরহাম (AED)</th>
+                <th style="width: 18%; padding: 3.5px 4px; border: 1px solid #334155; text-align: right; font-size: 10px;">টাকা (BDT / TK)</th>
+                <th style="width: 8%; padding: 3.5px 4px; border: 1px solid #334155; text-align: center; font-size: 10px;">স্ট্যাটাস</th>
             </tr>
         </thead>
     `,tableFooterRowsHtml:`
@@ -9276,29 +9276,29 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             <td style="text-align: center; padding: 3px 4px; border: 1px solid #94a3b8;" class="num-font">${Number(n.stage3.rate||0).toFixed(2)}</td>
             <td style="text-align: right; font-weight: 800; color: #059669; padding: 3px 5px; border: 1px solid #94a3b8;" class="num-font">${l} AED</td>
             <td style="text-align: right; font-weight: 800; color: #dc2626; padding: 3px 5px; border: 1px solid #94a3b8;" class="num-font">৳ ${u}</td>
-            <td style="text-align: center; font-size: 7.5px; font-weight: 800; color: #475569; padding: 3px 4px; border: 1px solid #94a3b8;">উপ-মোট</td>
+            <td style="text-align: center; font-size: 9.5px; font-weight: 800; color: #475569; padding: 3px 4px; border: 1px solid #94a3b8;">উপ-মোট</td>
         </tr>
         <tr style="background: #f0fdf4; font-weight: 800; color: #065f46;">
             <td colspan="3" style="text-align: right; padding: 3px 5px; border: 1.5px solid #86efac; font-weight: 900;">${x}</td>
             <td style="text-align: center; padding: 3px 4px; border: 1.5px solid #86efac;" class="num-font">${Number(n.session2026.rate||0).toFixed(2)}</td>
             <td style="text-align: right; font-weight: 900; color: #047857; padding: 3px 5px; border: 1.5px solid #86efac;" class="num-font">${p} AED</td>
             <td style="text-align: right; font-weight: 900; color: #b91c1c; padding: 3px 5px; border: 1.5px solid #86efac;" class="num-font">৳ ${m}</td>
-            <td style="text-align: center; padding: 3px 4px; border: 1.5px solid #86efac;"><span style="background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 1px 4px; border-radius: 3px; font-size: 7px; font-weight: 800;">${S}</span></td>
+            <td style="text-align: center; padding: 3px 4px; border: 1.5px solid #86efac;"><span style="background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: 800;">${S}</span></td>
         </tr>
         <tr style="background: #eff6ff; font-weight: 900;">
-            <td colspan="3" style="text-align: right; font-size: 9.5px; color: #0f172a; padding: 4px 6px; border: 2px solid #0284c7; font-weight: 900;">${C}</td>
-            <td style="text-align: center; font-size: 9px; color: #0284c7; padding: 4px 5px; border: 2px solid #0284c7;" class="num-font">${Number(n.grandTotal.rate||0).toFixed(2)}</td>
-            <td style="text-align: right; font-size: 10px; font-weight: 900; color: #047857; padding: 4px 6px; border: 2px solid #0284c7;" class="num-font">${d} AED</td>
-            <td style="text-align: right; font-size: 10px; font-weight: 900; color: #b91c1c; padding: 4px 6px; border: 2px solid #0284c7;" class="num-font">৳ ${f}</td>
-            <td style="text-align: center; padding: 4px 5px; border: 2px solid #0284c7;"><span style="background: #0284c7; color: #fff; padding: 1.5px 5px; border-radius: 3px; font-size: 7.5px; font-weight: 900;">সর্বমোট</span></td>
+            <td colspan="3" style="text-align: right; font-size: 11.5px; color: #0f172a; padding: 4px 6px; border: 2px solid #0284c7; font-weight: 900;">${C}</td>
+            <td style="text-align: center; font-size: 11px; color: #0284c7; padding: 4px 5px; border: 2px solid #0284c7;" class="num-font">${Number(n.grandTotal.rate||0).toFixed(2)}</td>
+            <td style="text-align: right; font-size: 12px; font-weight: 900; color: #047857; padding: 4px 6px; border: 2px solid #0284c7;" class="num-font">${d} AED</td>
+            <td style="text-align: right; font-size: 12px; font-weight: 900; color: #b91c1c; padding: 4px 6px; border: 2px solid #0284c7;" class="num-font">৳ ${f}</td>
+            <td style="text-align: center; padding: 4px 5px; border: 2px solid #0284c7;"><span style="background: #0284c7; color: #fff; padding: 1.5px 5px; border-radius: 3px; font-size: 9.5px; font-weight: 900;">সর্বমোট</span></td>
         </tr>
     `,summaryHtml:``,signatureHtml:`
         <div class="print-sig-block" style="margin-top: 30px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">প্রস্তুতকারক (হিসাব বিভাগ)</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">পার্টনার অনুমোদন</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">মোহাম্মদ এমরান (স্বত্বাধিকারী)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">প্রস্তুতকারক (হিসাব বিভাগ)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">পার্টনার অনুমোদন</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">মোহাম্মদ এমরান (স্বত্বাধিকারী)</div>
             </div>
         </div>
     `}}var af=[`কনসোলমেন্ট:`,`খাতার বিবরণ:`,`প্রজেক্ট:`,`হিসাব:`,``],of=[`চলমান কনসোলমেন্ট (Active)`,`চলমান রেজিস্টার (Active)`,`সমন্বিত হিসাব`,`সমাপ্ত (Closed)`];function sf({slotId:e,sectionKey:t,getConsignment:n,getAllConsignments:r,selectId:i=``,showSelector:a=!0,onConsignmentChange:o=null,onSaved:s=null}){let c=document.getElementById(e);if(!c)return;let l=typeof n==`function`?n():null,u=typeof r==`function`?r():[];if(c.innerHTML=Td({sectionKey:t,consignment:l,consignments:u,selectId:i,showSelector:a}),i&&typeof o==`function`){let e=document.getElementById(i);e&&(e.onchange=e=>o(e.target.value))}c.querySelectorAll(`[data-edit-nothi-banner="${t}"]`).forEach(e=>{e.onclick=()=>{cf({sectionKey:t,consignment:typeof n==`function`?n():l,allConsignments:typeof r==`function`?r():u,onSaved:s})}})}async function cf({sectionKey:e=`remittance`,consignment:t=null,allConsignments:n=[],onSaved:r=null,initialDrafts:i=null}){if(!ld()){V(`আপনার নথি ব্যানার বা শিরোনাম পরিবর্তনের অনুমতি নেই!`,`error`,`অনুমতি নেই`);return}let a=Array.isArray(n)&&n.length>0?n:t?[t]:[{id:`CONSIGNMENT-01`,name:`মূল হিসাব সেশন ০১`,status:`active`}],o=t||a.find(e=>e.status===`active`)||a[0],s={},c=new Set;Bd.forEach(e=>{let t=xd(o,e.key);i&&i[e.key]?(s[e.key]={...i[e.key]},c.add(e.key)):s[e.key]={motherTitle:t.motherTitle,pageNo:t.pageNo,prefixLabel:t.prefixLabel,title:t.title,statusText:t.statusText,statusTone:t.statusTone}});let l=Bd.some(t=>t.key===e)?e:`remittance`,u=()=>Bd.map(e=>{let t=e.key===l,n=c.has(e.key),r=t?`bg-sky-600 text-white border-sky-400 shadow-sm`:`bg-slate-900 text-slate-400 hover:text-white border-slate-700`;return`
@@ -9723,7 +9723,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 3.5px 4px !important;
-            font-size: 8px !important;
+            font-size: 10px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -9734,23 +9734,23 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
         }
     `,s=Ff(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`bd-expense-table`,tableStyle:`width:100%;border-collapse:collapse;border:1.5px solid #334155;`,sheetPadding:`5mm 9mm`,formattedDate:H(R())});await B(c,o,i)}function Ff(e,t,n,r,i){let a=L(n.bfAmount),o=L(n.runningTotal),s=L(n.grandTotal),c=w(Math.round(n.grandTotal||0)),l=n.bfStartDate&&n.bfEndDate?`${H(n.bfStartDate)} - ${H(n.bfEndDate)}`:n.bfStartDate?H(n.bfStartDate):`প্রারম্ভিক ব্যালেন্স`,u=[];return u.push(`
         <tr style="background: #f0f9ff; font-weight: bold;">
-            <td style="padding: 2.5px 4px; text-align: center; font-size: 8px; color: #0284c7;">০</td>
-            <td style="padding: 2.5px 4px; text-align: center; font-size: 8px; color: #0369a1;">${U(l)}</td>
-            <td style="padding: 2.5px 6px; font-size: 8.5px; color: #0369a1;">B/F (পূর্ববর্তী স্থানান্তরিত কিউমুলেটিভ ব্যালেন্স)</td>
-            <td style="padding: 2.5px 4px; font-size: 7.5px; color: #0284c7;">প্রারম্ভিক ব্যালেন্স</td>
-            <td style="padding: 2.5px 4px; text-align: center; font-size: 8px; color: #64748b;">—</td>
-            <td style="padding: 2.5px 6px; text-align: right; font-size: 8.5px; font-weight: 800; color: #0284c7;" class="num-font">৳ ${a}</td>
-            <td style="padding: 2.5px 4px; text-align: center; font-size: 7.5px; color: #0284c7;">সাবেক ব্যালেন্স শুরু</td>
+            <td style="padding: 2.5px 4px; text-align: center; font-size: 10px; color: #0284c7;">০</td>
+            <td style="padding: 2.5px 4px; text-align: center; font-size: 10px; color: #0369a1;">${U(l)}</td>
+            <td style="padding: 2.5px 6px; font-size: 10.5px; color: #0369a1;">B/F (পূর্ববর্তী স্থানান্তরিত কিউমুলেটিভ ব্যালেন্স)</td>
+            <td style="padding: 2.5px 4px; font-size: 9.5px; color: #0284c7;">প্রারম্ভিক ব্যালেন্স</td>
+            <td style="padding: 2.5px 4px; text-align: center; font-size: 10px; color: #64748b;">—</td>
+            <td style="padding: 2.5px 6px; text-align: right; font-size: 10.5px; font-weight: 800; color: #0284c7;" class="num-font">৳ ${a}</td>
+            <td style="padding: 2.5px 4px; text-align: center; font-size: 9.5px; color: #0284c7;">সাবেক ব্যালেন্স শুরু</td>
         </tr>
     `),t.forEach((e,t)=>{let n=L(e.amount),r=H(e.date),i=t%2==1?`background: #f8fafc;`:`background: #ffffff;`;u.push(`
             <tr style="${i}">
-                <td style="padding: 2.5px 4px; text-align: center; font-size: 8px; color: #64748b; font-weight: bold;">${t+1}</td>
-                <td style="padding: 2.5px 4px; text-align: center; font-size: 8px; font-weight: 600; white-space: nowrap;">${r}</td>
-                <td style="padding: 2.5px 6px; font-size: 8.5px; font-weight: 600; color: #0f172a;">${U(e.description||e.vendor||`—`)}</td>
-                <td style="padding: 2.5px 4px; font-size: 7.5px; color: #475569;">${U(e.category||`—`)}</td>
-                <td style="padding: 2.5px 4px; text-align: center; font-size: 8px; color: #64748b;">${U(e.memo||`—`)}</td>
-                <td style="padding: 2.5px 6px; text-align: right; font-size: 8.5px; font-weight: 700; color: #b91c1c;" class="num-font">৳ ${n}</td>
-                <td style="padding: 2.5px 4px; text-align: center; font-size: 7.5px; font-weight: 600; color: #047857;">${U(e.status||`চূড়ান্ত পরিশোধিত`)}</td>
+                <td style="padding: 2.5px 4px; text-align: center; font-size: 10px; color: #64748b; font-weight: bold;">${t+1}</td>
+                <td style="padding: 2.5px 4px; text-align: center; font-size: 10px; font-weight: 600; white-space: nowrap;">${r}</td>
+                <td style="padding: 2.5px 6px; font-size: 10.5px; font-weight: 600; color: #0f172a;">${U(e.description||e.vendor||`—`)}</td>
+                <td style="padding: 2.5px 4px; font-size: 9.5px; color: #475569;">${U(e.category||`—`)}</td>
+                <td style="padding: 2.5px 4px; text-align: center; font-size: 10px; color: #64748b;">${U(e.memo||`—`)}</td>
+                <td style="padding: 2.5px 6px; text-align: right; font-size: 10.5px; font-weight: 700; color: #b91c1c;" class="num-font">৳ ${n}</td>
+                <td style="padding: 2.5px 4px; text-align: center; font-size: 9.5px; font-weight: 600; color: #047857;">${U(e.status||`চূড়ান্ত পরিশোধিত`)}</td>
             </tr>
         `)}),{rowsArray:u,page1HeaderHtml:`
         ${I(r,{title:i.motherTitle,pageLabel:`রেজিস্টার খাতা পাতা`,pageNo:i.pageNo||`০০০২`})}
@@ -9758,19 +9758,19 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,repeatHeaderHtml:we(i.motherTitle||`বাংলাদেশ ল্যান্ডেড ও আমদানি খরচ রেজিস্টার`,`রেজিস্টার খাতা পাতা: ${i.pageNo||`০০০২`}`),page1ExtraHtml:`
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 4px;">
             <div style="background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 4px; padding: 3px 6px; text-align: center;">
-                <div style="font-size: 7px; font-weight: 700; color: #0369a1;">১. সাবেক ব্যালেন্স (B/F)</div>
-                <div style="font-size: 10px; font-weight: 900; color: #0284c7;" class="num-font">৳ ${a}</div>
-                <div style="font-size: 6.5px; color: #64748b;">${U(l)}</div>
+                <div style="font-size: 9px; font-weight: 700; color: #0369a1;">১. সাবেক ব্যালেন্স (B/F)</div>
+                <div style="font-size: 12px; font-weight: 900; color: #0284c7;" class="num-font">৳ ${a}</div>
+                <div style="font-size: 8.5px; color: #64748b;">${U(l)}</div>
             </div>
             <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 4px; padding: 3px 6px; text-align: center;">
-                <div style="font-size: 7px; font-weight: 700; color: #991b1b;">২. রানিং খাতার খরচ (${n.count} কিস্তি)</div>
-                <div style="font-size: 10px; font-weight: 900; color: #dc2626;" class="num-font">৳ ${o}</div>
-                <div style="font-size: 6.5px; color: #64748b;">${U(n.runningDates||`রানিং এন্ট্রি`)}</div>
+                <div style="font-size: 9px; font-weight: 700; color: #991b1b;">২. রানিং খাতার খরচ (${n.count} কিস্তি)</div>
+                <div style="font-size: 12px; font-weight: 900; color: #dc2626;" class="num-font">৳ ${o}</div>
+                <div style="font-size: 8.5px; color: #64748b;">${U(n.runningDates||`রানিং এন্ট্রি`)}</div>
             </div>
             <div style="background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 4px; padding: 3px 6px; text-align: center;">
-                <div style="font-size: 7px; font-weight: 800; color: #92400e;">৩. সর্বমোট বাংলাদেশ খরচ</div>
-                <div style="font-size: 11px; font-weight: 900; color: #b45309;" class="num-font">৳ ${s}</div>
-                <div style="font-size: 6.5px; color: #78350f;">${U(n.overallDates||`সর্বমোট সেশন`)}</div>
+                <div style="font-size: 9px; font-weight: 800; color: #92400e;">৩. সর্বমোট বাংলাদেশ খরচ</div>
+                <div style="font-size: 13px; font-weight: 900; color: #b45309;" class="num-font">৳ ${s}</div>
+                <div style="font-size: 8.5px; color: #78350f;">${U(n.overallDates||`সর্বমোট সেশন`)}</div>
             </div>
         </div>
     `,tableColHeaderHtml:`
@@ -9787,21 +9787,21 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
         </thead>
     `,tableFooterRowsHtml:`
         <tr style="background: #f8fafc; font-weight: bold; border-top: 1.5px solid #64748b;">
-            <td colspan="5" style="padding: 3px 6px; text-align: right; font-size: 8.5px; color: #334155;">চলমান খাতার উপ-মোট (${n.count} টি রানিং খরচ):</td>
-            <td style="padding: 3px 6px; text-align: right; font-size: 9px; font-weight: 800; color: #dc2626;" class="num-font">৳ ${o}</td>
-            <td style="padding: 3px 4px; text-align: center; font-size: 7.5px; color: #475569;">উপ-মোট</td>
+            <td colspan="5" style="padding: 3px 6px; text-align: right; font-size: 10.5px; color: #334155;">চলমান খাতার উপ-মোট (${n.count} টি রানিং খরচ):</td>
+            <td style="padding: 3px 6px; text-align: right; font-size: 11px; font-weight: 800; color: #dc2626;" class="num-font">৳ ${o}</td>
+            <td style="padding: 3px 4px; text-align: center; font-size: 9.5px; color: #475569;">উপ-মোট</td>
         </tr>
         <tr style="background: #fffbeb; font-weight: 900; border-top: 1.5px solid #d97706; border-bottom: 2px solid #d97706;">
-            <td colspan="5" style="padding: 4px 6px; text-align: right; font-size: 9.5px; color: #92400e;">সর্বমোট বাংলাদেশ খরচ (B/F সাবেক + রানিং খাতা):</td>
-            <td style="padding: 4px 6px; text-align: right; font-size: 10px; font-weight: 900; color: #b45309;" class="num-font">৳ ${s}</td>
-            <td style="padding: 4px 4px; text-align: center; font-size: 8px; color: #b45309;">সর্বমোট</td>
+            <td colspan="5" style="padding: 4px 6px; text-align: right; font-size: 11.5px; color: #92400e;">সর্বমোট বাংলাদেশ খরচ (B/F সাবেক + রানিং খাতা):</td>
+            <td style="padding: 4px 6px; text-align: right; font-size: 12px; font-weight: 900; color: #b45309;" class="num-font">৳ ${s}</td>
+            <td style="padding: 4px 4px; text-align: center; font-size: 10px; color: #b45309;">সর্বমোট</td>
         </tr>
     `,summaryHtml:`
         <div class="page-break-avoid" style="margin-top: 5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px;">
-            <div style="font-size: 8.5px; color: #334155; margin-bottom: 3px;">
+            <div style="font-size: 10.5px; color: #334155; margin-bottom: 3px;">
                 <strong>কথায়:</strong> <span style="color: #92400e; font-weight: bold;">${U(c)} টাকা মাত্র</span>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 3px; font-size: 7.5px; color: #475569;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 3px; font-size: 9.5px; color: #475569;">
                 <span>সাবেক (B/F): <strong class="num-font">৳ ${a}</strong> + রানিং (${n.count} টি): <strong class="num-font">৳ ${o}</strong> = <strong style="color: #b45309;" class="num-font">৳ ${s}</strong></span>
                 <span style="color: #6d28d9; font-weight: 800;">সমন্বিত ৪-স্তর হিসাবের জন্য পাতা ০০০৬ দেখুন</span>
             </div>
@@ -9809,16 +9809,16 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,signatureHtml:`
         <div class="print-sig-block" style="margin-top: 30px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     প্রস্তুতকারক (হিসাব বিভাগ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     পার্টনার অনুমোদন
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     মোহাম্মদ এমরান (স্বত্বাধিকারী)
                 </div>
             </div>
@@ -10109,7 +10109,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 4px 5px !important;
-            font-size: 8.5px !important;
+            font-size: 10.5px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -10118,17 +10118,17 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
-    `,s=ap(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`port-duty-table`,tableStyle:`width:100%;border-collapse:collapse;border:1.5px solid #334155;`,sheetPadding:`7mm 10mm`,formattedDate:H(R())});await B(c,o,i)}function ap(e,t,n,r,i){let a=L(n.totalDuty),o=w(n.totalDuty),s=Object.keys(n.agentBreakdown||{}).slice(0,2).join(`, `)||`অনির্ধারিত`;return{rowsArray:t.map((e,t)=>{let n=L(e.amount),r=H(e.date),i=t%2==1?`background: #f8fafc;`:`background: #ffffff;`,a=e.size&&e.size!==`—`?`<span style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 1px 4px; border-radius: 3px; font-size: 7px; font-weight: bold; margin-left: 4px;">${U(e.size)}</span>`:``;return`
+    `,s=ap(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`port-duty-table`,tableStyle:`width:100%;border-collapse:collapse;border:1.5px solid #334155;`,sheetPadding:`7mm 10mm`,formattedDate:H(R())});await B(c,o,i)}function ap(e,t,n,r,i){let a=L(n.totalDuty),o=w(n.totalDuty),s=Object.keys(n.agentBreakdown||{}).slice(0,2).join(`, `)||`অনির্ধারিত`;return{rowsArray:t.map((e,t)=>{let n=L(e.amount),r=H(e.date),i=t%2==1?`background: #f8fafc;`:`background: #ffffff;`,a=e.size&&e.size!==`—`?`<span style="display: inline-block; background: #e0f2fe; color: #0369a1; padding: 1px 4px; border-radius: 3px; font-size: 9px; font-weight: bold; margin-left: 4px;">${U(e.size)}</span>`:``;return`
             <tr style="${i}">
-                <td style="padding: 4px; text-align: center; font-size: 8.5px; color: #64748b; font-weight: bold;">${t+1}</td>
-                <td style="padding: 4px; text-align: center; font-size: 8.5px; font-weight: 600; white-space: nowrap;">${r}</td>
-                <td style="padding: 4px 6px; font-size: 9px; font-weight: 700; color: #0284c7;">
+                <td style="padding: 4px; text-align: center; font-size: 10.5px; color: #64748b; font-weight: bold;">${t+1}</td>
+                <td style="padding: 4px; text-align: center; font-size: 10.5px; font-weight: 600; white-space: nowrap;">${r}</td>
+                <td style="padding: 4px 6px; font-size: 11px; font-weight: 700; color: #0284c7;">
                     ${U(e.containerNo||`—`)}${a}
                 </td>
-                <td style="padding: 4px 6px; font-size: 8.5px; font-weight: 600; color: #334155;">${U(e.agent||`—`)}</td>
-                <td style="padding: 4px 6px; font-size: 8px; color: #475569;">${U(e.description||`কন্টেইনার ডিউটি, সিএন্ডএফ ও পোর্ট বিল`)}</td>
-                <td style="padding: 4px 6px; text-align: right; font-size: 9px; font-weight: 800; color: #b91c1c;" class="num-font">৳ ${n}</td>
-                <td style="padding: 4px; text-align: center; font-size: 8px; font-weight: 600; color: #047857;">${U(e.status||`চূড়ান্ত পরিশোধিত`)}</td>
+                <td style="padding: 4px 6px; font-size: 10.5px; font-weight: 600; color: #334155;">${U(e.agent||`—`)}</td>
+                <td style="padding: 4px 6px; font-size: 10px; color: #475569;">${U(e.description||`কন্টেইনার ডিউটি, সিএন্ডএফ ও পোর্ট বিল`)}</td>
+                <td style="padding: 4px 6px; text-align: right; font-size: 11px; font-weight: 800; color: #b91c1c;" class="num-font">৳ ${n}</td>
+                <td style="padding: 4px; text-align: center; font-size: 10px; font-weight: 600; color: #047857;">${U(e.status||`চূড়ান্ত পরিশোধিত`)}</td>
             </tr>
         `}),page1HeaderHtml:`
         ${I(r,{title:i.motherTitle,pageLabel:`রেজিস্টার খাতা পাতা`,pageNo:i.pageNo||`০০০৪`})}
@@ -10136,19 +10136,19 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,repeatHeaderHtml:we(i.motherTitle||`কন্টেইনার ডিউটি, সিএন্ডএফ ও পোর্ট বিল রেজিস্টার`,`রেজিস্টার খাতা পাতা: ${i.pageNo||`০০০৪`}`),page1ExtraHtml:`
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px;">
             <div style="background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার ও সাইজ বিশ্লেষণ</div>
-                <div style="font-size: 11px; font-weight: 900; color: #0284c7;">${n.count} টি কন্টেইনার</div>
-                <div style="font-size: 6.5px; color: #64748b;">৪০FT: ${n.fortyFtCount}টি · ২০FT: ${n.twentyFtCount}টি · সাধারণ: ${n.standardCount||0}টি</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার ও সাইজ বিশ্লেষণ</div>
+                <div style="font-size: 13px; font-weight: 900; color: #0284c7;">${n.count} টি কন্টেইনার</div>
+                <div style="font-size: 8.5px; color: #64748b;">৪০FT: ${n.fortyFtCount}টি · ২০FT: ${n.twentyFtCount}টি · সাধারণ: ${n.standardCount||0}টি</div>
             </div>
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #15803d;">২. প্রধান সিএন্ডএফ / মারফত</div>
-                <div style="font-size: 11px; font-weight: 900; color: #059669;">${U(s)}</div>
-                <div style="font-size: 6.5px; color: #64748b;">চট্টগ্রাম বন্দর ক্লিয়ারিং ও ফরওয়ার্ডিং</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #15803d;">২. প্রধান সিএন্ডএফ / মারফত</div>
+                <div style="font-size: 13px; font-weight: 900; color: #059669;">${U(s)}</div>
+                <div style="font-size: 8.5px; color: #64748b;">চট্টগ্রাম বন্দর ক্লিয়ারিং ও ফরওয়ার্ডিং</div>
             </div>
             <div style="background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 800; color: #92400e;">৩. সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল</div>
-                <div style="font-size: 11.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${a}</div>
-                <div style="font-size: 6.5px; color: #78350f;">সর্বসাকুল্যে খালাস ব্যয়</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #92400e;">৩. সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল</div>
+                <div style="font-size: 13.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${a}</div>
+                <div style="font-size: 8.5px; color: #78350f;">সর্বসাকুল্যে খালাস ব্যয়</div>
             </div>
         </div>
     `,tableColHeaderHtml:`
@@ -10165,16 +10165,16 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
         </thead>
     `,tableFooterRowsHtml:`
         <tr style="background: #fffbeb; font-weight: 900; border-top: 1.5px solid #d97706; border-bottom: 2px solid #d97706;">
-            <td colspan="5" style="padding: 5px 6px; text-align: right; font-size: 9.5px; color: #92400e;">সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল (${n.count} টি কন্টেইনার):</td>
-            <td style="padding: 5px 6px; text-align: right; font-size: 10.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${a}</td>
-            <td style="padding: 5px 4px; text-align: center; font-size: 8px; color: #b45309;">সর্বমোট</td>
+            <td colspan="5" style="padding: 5px 6px; text-align: right; font-size: 11.5px; color: #92400e;">সর্বমোট কন্টেইনার ডিউটি ও পোর্ট বিল (${n.count} টি কন্টেইনার):</td>
+            <td style="padding: 5px 6px; text-align: right; font-size: 12.5px; font-weight: 900; color: #b45309;" class="num-font">৳ ${a}</td>
+            <td style="padding: 5px 4px; text-align: center; font-size: 10px; color: #b45309;">সর্বমোট</td>
         </tr>
     `,summaryHtml:`
         <div class="page-break-avoid" style="margin-top: 6px;">
-            <div style="font-size: 8.5px; color: #334155;">
+            <div style="font-size: 10.5px; color: #334155;">
                 <strong>কথায়:</strong> <span style="color: #92400e; font-weight: bold;">${U(o)}</span>
             </div>
-            <div style="margin-top: 5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 7.5px; color: #334155;">
+            <div style="margin-top: 5px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: #334155;">
                 <span><strong>সাইজ ভিত্তিক ব্যয়:</strong> ৪০ ফুট (${n.fortyFtCount}টি): <strong class="num-font">৳ ${L(n.fortyFtTotal)}</strong> · ২০ ফুট (${n.twentyFtCount}টি): <strong class="num-font">৳ ${L(n.twentyFtTotal)}</strong> · সাধারণ (${n.standardCount||0}টি): <strong class="num-font">৳ ${L(n.standardTotal||0)}</strong></span>
                 <span style="color: #4f46e5; font-weight: 800;">সর্বমোট সমন্বিত হিসাবের জন্য পাতা ০০০৬ দেখুন</span>
             </div>
@@ -10182,16 +10182,16 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,signatureHtml:`
         <div class="print-sig-block" style="margin-top: 30px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     প্রস্তুতকারক (হিসাব বিভাগ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     সিএন্ডএফ নিরীক্ষক (পোর্ট ইনচার্জ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     পার্টনার অনুমোদন
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">
                     মোহাম্মদ এমরান (স্বত্বাধিকারী)
                 </div>
             </div>
@@ -10430,7 +10430,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 4px 5px !important;
-            font-size: 8.5px !important;
+            font-size: 10.5px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -10439,27 +10439,27 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
-    `,s=Dp(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`lc-table`,tableStyle:`width:100%;border-collapse:collapse;border:1.5px solid #334155;`,sheetPadding:`7mm 10mm`,formattedDate:H(R())});await B(c,o,i)}function Dp(e,t,n,r,i){let a=L(n.totalUSD),o=L(n.totalBDT),s=w(Math.round(n.totalBDT||0));return{rowsArray:t.map((e,t)=>{let n=Array.isArray(e.payments)&&e.payments.length>0?e.payments:[{date:e.date,description:`মূল এলসি পেমেন্ট`,amountUSD:e.totalUSD||0,amountBDT:e.totalBDT||0}],r=Ed(n),i=Dd(e),a=e.deliveryDate?H(e.deliveryDate):i?`সম্পন্ন`:`অপেক্ষমাণ`,o=e.deliveryDate?`#047857`:i?`#059669`:`#b45309`,s=i?`<span style="background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 3px; padding: 1px 5px; font-size: 7px; font-weight: 800; display: inline-block;">শেষ</span>`:`<span style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 3px; padding: 1px 5px; font-size: 7px; font-weight: 800; display: inline-block;">চলমান</span>`,c=t%2==0?`#ffffff`:`#f8fafc`;return{html:n.map((r,i)=>{let s=i===0,l=Number(r.amountUSD)>0?`$ ${L(r.amountUSD)}`:`—`,u=`৳ ${L(r.amountBDT)}`;return`
+    `,s=Dp(e,t,a,n,r),c=await ye({...s,extraCss:o,tableClass:`lc-table`,tableStyle:`width:100%;border-collapse:collapse;border:1.5px solid #334155;`,sheetPadding:`7mm 10mm`,formattedDate:H(R())});await B(c,o,i)}function Dp(e,t,n,r,i){let a=L(n.totalUSD),o=L(n.totalBDT),s=w(Math.round(n.totalBDT||0));return{rowsArray:t.map((e,t)=>{let n=Array.isArray(e.payments)&&e.payments.length>0?e.payments:[{date:e.date,description:`মূল এলসি পেমেন্ট`,amountUSD:e.totalUSD||0,amountBDT:e.totalBDT||0}],r=Ed(n),i=Dd(e),a=e.deliveryDate?H(e.deliveryDate):i?`সম্পন্ন`:`অপেক্ষমাণ`,o=e.deliveryDate?`#047857`:i?`#059669`:`#b45309`,s=i?`<span style="background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 3px; padding: 1px 5px; font-size: 9px; font-weight: 800; display: inline-block;">শেষ</span>`:`<span style="background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 3px; padding: 1px 5px; font-size: 9px; font-weight: 800; display: inline-block;">চলমান</span>`,c=t%2==0?`#ffffff`:`#f8fafc`;return{html:n.map((r,i)=>{let s=i===0,l=Number(r.amountUSD)>0?`$ ${L(r.amountUSD)}`:`—`,u=`৳ ${L(r.amountBDT)}`;return`
                 <tr style="background: ${c};">
-                    ${s?`<td rowspan="${n.length}" style="padding: 4px; text-align: center; font-size: 9px; font-weight: 800; color: #0369a1; vertical-align: middle;">${e.containerNo||t+1}</td>`:``}
-                    <td style="padding: 3.5px 5px; text-align: center; font-size: 8px; font-weight: 600; white-space: nowrap;">${H(r.date)}</td>
+                    ${s?`<td rowspan="${n.length}" style="padding: 4px; text-align: center; font-size: 11px; font-weight: 800; color: #0369a1; vertical-align: middle;">${e.containerNo||t+1}</td>`:``}
+                    <td style="padding: 3.5px 5px; text-align: center; font-size: 10px; font-weight: 600; white-space: nowrap;">${H(r.date)}</td>
                     ${s?`
-                    <td rowspan="${n.length}" style="padding: 4px 6px; font-size: 8.5px; font-weight: 700; color: #0f172a; vertical-align: middle;">
+                    <td rowspan="${n.length}" style="padding: 4px 6px; font-size: 10.5px; font-weight: 700; color: #0f172a; vertical-align: middle;">
                         <div>${U(e.company||`—`)}</div>
-                        <div style="font-size: 7.5px; color: #0369a1; font-weight: 800;">এলসি নং: ${U(e.lcNo||`—`)}</div>
+                        <div style="font-size: 9.5px; color: #0369a1; font-weight: 800;">এলসি নং: ${U(e.lcNo||`—`)}</div>
                     </td>`:``}
-                    <td style="padding: 3.5px 6px; font-size: 8px; color: #334155;">${U(r.description||`এলসি পেমেন্ট`)}</td>
-                    <td style="padding: 3.5px 6px; text-align: right; font-size: 8.5px; font-weight: 700; color: #0f766e;" class="num-font">${l}</td>
-                    <td style="padding: 3.5px 6px; text-align: right; font-size: 8.5px; font-weight: 700; color: #b91c1c;" class="num-font">${u}</td>
-                    ${s?`<td rowspan="${n.length}" style="padding: 4px; text-align: center; font-size: 7.5px; font-weight: 700; color: ${o}; vertical-align: middle;">${U(a)}</td>`:``}
+                    <td style="padding: 3.5px 6px; font-size: 10px; color: #334155;">${U(r.description||`এলসি পেমেন্ট`)}</td>
+                    <td style="padding: 3.5px 6px; text-align: right; font-size: 10.5px; font-weight: 700; color: #0f766e;" class="num-font">${l}</td>
+                    <td style="padding: 3.5px 6px; text-align: right; font-size: 10.5px; font-weight: 700; color: #b91c1c;" class="num-font">${u}</td>
+                    ${s?`<td rowspan="${n.length}" style="padding: 4px; text-align: center; font-size: 9.5px; font-weight: 700; color: ${o}; vertical-align: middle;">${U(a)}</td>`:``}
                 </tr>
             `}).join(``)+`
             <tr style="background: ${i?`#f1f5f9`:`#fffbeb`}; border-bottom: 1.8px solid #475569;">
-                <td colspan="4" style="padding: 3px 6px; text-align: right; font-size: 8px; font-weight: 800; color: #334155;">
+                <td colspan="4" style="padding: 3px 6px; text-align: right; font-size: 10px; font-weight: 800; color: #334155;">
                     ${e.containerNo||t+1} নং কন্টেইনার এলসি সর্বমোট:
                 </td>
-                <td style="padding: 3px 6px; text-align: right; font-size: 8.5px; font-weight: 800; color: #0f766e;" class="num-font">${r.totalUSD>0?`$ ${L(r.totalUSD)}`:`—`}</td>
-                <td style="padding: 3px 6px; text-align: right; font-size: 9px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${L(r.totalBDT)}</td>
+                <td style="padding: 3px 6px; text-align: right; font-size: 10.5px; font-weight: 800; color: #0f766e;" class="num-font">${r.totalUSD>0?`$ ${L(r.totalUSD)}`:`—`}</td>
+                <td style="padding: 3px 6px; text-align: right; font-size: 11px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${L(r.totalBDT)}</td>
                 <td style="padding: 3px; text-align: center;">${s}</td>
             </tr>
         `,isGroup:!0}}),page1HeaderHtml:`
@@ -10468,22 +10468,22 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,repeatHeaderHtml:we(i.motherTitle||`কন্টেইনার এলসি ও ব্যাংক খরচ রেজিস্টার`,`রেজিস্টার খাতা পাতা: ${i.pageNo||`০০০৩`}`),page1ExtraHtml:`
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px;">
             <div style="background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার সংখ্যা</div>
-                <div style="font-size: 11px; font-weight: 900; color: #0284c7;">${n.containerCount} টি কন্টেইনার</div>
-                <div style="font-size: 6.5px; font-weight: 700;">
+                <div style="font-size: 9.5px; font-weight: 700; color: #0369a1;">১. মোট কন্টেইনার সংখ্যা</div>
+                <div style="font-size: 13px; font-weight: 900; color: #0284c7;">${n.containerCount} টি কন্টেইনার</div>
+                <div style="font-size: 8.5px; font-weight: 700;">
                     <span style="color: #047857;">সমাপ্ত (শেষ): ${n.closedCount} টি</span> |
                     <span style="color: #b45309;">চলমান (বাকি): ${n.openCount} টি</span>
                 </div>
             </div>
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 700; color: #15803d;">২. সর্বমোট বৈদেশিক মুদ্রা (ডলার)</div>
-                <div style="font-size: 11px; font-weight: 900; color: #059669;" class="num-font">$ ${a} ডলার</div>
-                <div style="font-size: 6.5px; color: #475569;">সমাপ্ত: $ ${L(n.closedTotalUSD)} | চলমান: $ ${L(n.openTotalUSD)}</div>
+                <div style="font-size: 9.5px; font-weight: 700; color: #15803d;">২. সর্বমোট বৈদেশিক মুদ্রা (ডলার)</div>
+                <div style="font-size: 13px; font-weight: 900; color: #059669;" class="num-font">$ ${a} ডলার</div>
+                <div style="font-size: 8.5px; color: #475569;">সমাপ্ত: $ ${L(n.closedTotalUSD)} | চলমান: $ ${L(n.openTotalUSD)}</div>
             </div>
             <div style="background: #fef2f2; border: 1.5px solid #ef4444; border-radius: 4px; padding: 4px 6px; text-align: center;">
-                <div style="font-size: 7.5px; font-weight: 800; color: #991b1b;">৩. সর্বমোট এলসি মার্জিন ও ব্যাংক খরচ</div>
-                <div style="font-size: 11.5px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${o}</div>
-                <div style="font-size: 6.5px; color: #7f1d1d;">সমাপ্ত: ৳ ${L(n.closedTotalBDT)} | চলমান: ৳ ${L(n.openTotalBDT)}</div>
+                <div style="font-size: 9.5px; font-weight: 800; color: #991b1b;">৩. সর্বমোট এলসি মার্জিন ও ব্যাংক খরচ</div>
+                <div style="font-size: 13.5px; font-weight: 900; color: #b91c1c;" class="num-font">৳ ${o}</div>
+                <div style="font-size: 8.5px; color: #7f1d1d;">সমাপ্ত: ৳ ${L(n.closedTotalBDT)} | চলমান: ৳ ${L(n.openTotalBDT)}</div>
             </div>
         </div>
     `,tableColHeaderHtml:`
@@ -10500,17 +10500,17 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
         </thead>
     `,tableFooterRowsHtml:`
         <tr style="background: #0f172a; color: #ffffff; font-weight: 900;">
-            <td colspan="4" style="padding: 5px 6px; text-align: right; font-size: 9px; color: #f8fafc;">সর্বমোট কন্টেইনার এলসি ও ব্যাংক খরচ (১ হতে ${n.containerCount} নং):</td>
-            <td style="padding: 5px 6px; text-align: right; font-size: 9.5px; color: #5eead4;" class="num-font">$ ${a}</td>
-            <td style="padding: 5px 6px; text-align: right; font-size: 10px; color: #fca5a5;" class="num-font">৳ ${o}</td>
-            <td style="padding: 5px 4px; text-align: center; font-size: 8px; color: #f8fafc;">সর্বমোট</td>
+            <td colspan="4" style="padding: 5px 6px; text-align: right; font-size: 11px; color: #f8fafc;">সর্বমোট কন্টেইনার এলসি ও ব্যাংক খরচ (১ হতে ${n.containerCount} নং):</td>
+            <td style="padding: 5px 6px; text-align: right; font-size: 11.5px; color: #5eead4;" class="num-font">$ ${a}</td>
+            <td style="padding: 5px 6px; text-align: right; font-size: 12px; color: #fca5a5;" class="num-font">৳ ${o}</td>
+            <td style="padding: 5px 4px; text-align: center; font-size: 10px; color: #f8fafc;">সর্বমোট</td>
         </tr>
     `,summaryHtml:`
         <div class="page-break-avoid" style="margin-top: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 8px;">
-            <div style="font-size: 8.5px; color: #334155; margin-bottom: 3px;">
+            <div style="font-size: 10.5px; color: #334155; margin-bottom: 3px;">
                 <strong>কথায়:</strong> <span style="color: #b91c1c; font-weight: bold;">${U(s)} টাকা মাত্র</span>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 3px; font-size: 7.5px; color: #475569;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 3px; font-size: 9.5px; color: #475569;">
                 <span>সমাপ্ত (${n.closedCount}টি): <strong class="num-font">৳ ${L(n.closedTotalBDT)}</strong> · চলমান (${n.openCount}টি): <strong class="num-font">৳ ${L(n.openTotalBDT)}</strong> · মোট কিস্তি: <strong class="num-font">${n.totalPaymentsCount} টি</strong></span>
                 <span style="color: #6d28d9; font-weight: 800;">সমন্বিত ৪-স্তর হিসাবের জন্য পাতা ০০০৬ দেখুন</span>
             </div>
@@ -10518,16 +10518,16 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,signatureHtml:`
         <div class="print-sig-block" style="margin-top: 30px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     প্রস্তুতকারক (হিসাব বিভাগ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     এলসি নিরীক্ষক (ব্যাংক ইনচার্জ)
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     পার্টনার অনুমোদন
                 </div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 8px; color: #1e293b; font-weight: 700;">
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 6px; font-size: 10px; color: #1e293b; font-weight: 700;">
                     মোহাম্মদ এমরান (স্বত্বাধিকারী)
                 </div>
             </div>
@@ -10949,7 +10949,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
         .master-table {
             width: 100% !important;
             border-collapse: collapse !important;
-            font-size: 8px !important;
+            font-size: 10px !important;
             border: 1.5px solid #334155 !important;
         }
         .master-table th {
@@ -10957,7 +10957,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             background: #1e293b !important;
             color: #ffffff !important;
             padding: 3.5px 4px !important;
-            font-size: 7.5px !important;
+            font-size: 9.5px !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
@@ -10966,45 +10966,45 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
         }
-    `,f=Qp({consignment:e,dubaiSummary:t,bdSummary:n,lcSummary:r,portSummary:i,capex:a,matrix:o,liquidity:s,settings:c,bannerCfg:l}),p=await ye({...f,extraCss:d,tableClass:`master-table`,tableStyle:`width:100%;border-collapse:collapse;font-size:8px;border:1.5px solid #334155;`,sheetPadding:`6mm 10mm`,formattedDate:H(R())});await B(p,d,u)}function Qp({consignment:e,dubaiSummary:t,bdSummary:n,lcSummary:r,portSummary:i,capex:a,matrix:o,liquidity:s,settings:c,bannerCfg:l}){let u=a.flags||{includeDubai:!0,includeLC:!0,includePort:!0,includeBD:!0},d=u.includeDubai&&u.includeLC&&u.includePort&&u.includeBD,f=d?a.totalCapExBDT:a.selectedTotalBDT,p=w(Math.round(f||0)),m=[];u.includeDubai&&m.push(`০০০১ দুবাই FOB`),u.includeLC&&m.push(`০০০৩ L/C ও ব্যাংক`),u.includePort&&m.push(`০০০৪ পোর্ট ও ডিউটি`),u.includeBD&&m.push(`০০০২ বাংলাদেশ খরচ`);let h=`
+    `,f=Qp({consignment:e,dubaiSummary:t,bdSummary:n,lcSummary:r,portSummary:i,capex:a,matrix:o,liquidity:s,settings:c,bannerCfg:l}),p=await ye({...f,extraCss:d,tableClass:`master-table`,tableStyle:`width:100%;border-collapse:collapse;font-size:10px;border:1.5px solid #334155;`,sheetPadding:`6mm 10mm`,formattedDate:H(R())});await B(p,d,u)}function Qp({consignment:e,dubaiSummary:t,bdSummary:n,lcSummary:r,portSummary:i,capex:a,matrix:o,liquidity:s,settings:c,bannerCfg:l}){let u=a.flags||{includeDubai:!0,includeLC:!0,includePort:!0,includeBD:!0},d=u.includeDubai&&u.includeLC&&u.includePort&&u.includeBD,f=d?a.totalCapExBDT:a.selectedTotalBDT,p=w(Math.round(f||0)),m=[];u.includeDubai&&m.push(`০০০১ দুবাই FOB`),u.includeLC&&m.push(`০০০৩ L/C ও ব্যাংক`),u.includePort&&m.push(`০০০৪ পোর্ট ও ডিউটি`),u.includeBD&&m.push(`০০০২ বাংলাদেশ খরচ`);let h=`
         ${I(c,{title:l.motherTitle,pageLabel:`রেজিস্টার খাতা পাতা`,pageNo:l.pageNo||`০০০৬`})}
         ${wd(e,`master-summary`)}
     `,g=we(l.motherTitle||`সমন্বিত মোট হিসাব ও প্রজেক্ট পুঁজী`,`রেজিস্টার খাতা পাতা: ${l.pageNo||`০০০৬`}`),_=`
         <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 5px;">
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-left: 3px solid #059669; border-radius: 4px; padding: 4px 6px; ${u.includeDubai?``:`opacity: 0.45;`}">
-                <div style="font-size: 7px; font-weight: 800; color: #065f46;">১. দুবাই ক্রয় ও রেমিট্যান্স (০০০১)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #047857; margin-top: 1px;">৳ ${L(a.dubaiBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #047857; font-weight: 700;">${L(a.dubaiAED)} AED (${a.dubaiSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #065f46;">১. দুবাই ক্রয় ও রেমিট্যান্স (০০০১)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #047857; margin-top: 1px;">৳ ${L(a.dubaiBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #047857; font-weight: 700;">${L(a.dubaiAED)} AED (${a.dubaiSharePct}%)</div>
             </div>
             <div style="background: #ecfeff; border: 1px solid #67e8f9; border-left: 3px solid #0891b2; border-radius: 4px; padding: 4px 6px; ${u.includeLC?``:`opacity: 0.45;`}">
-                <div style="font-size: 7px; font-weight: 800; color: #155e75;">২. কন্টেইনার L/C ও ব্যাংক (০০০৩)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #0e7490; margin-top: 1px;">৳ ${L(a.lcBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #0e7490; font-weight: 700;">$${L(a.lcUSD)} USD · ${r.containerCount||0} টি (${a.lcSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #155e75;">২. কন্টেইনার L/C ও ব্যাংক (০০০৩)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #0e7490; margin-top: 1px;">৳ ${L(a.lcBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #0e7490; font-weight: 700;">$${L(a.lcUSD)} USD · ${r.containerCount||0} টি (${a.lcSharePct}%)</div>
             </div>
             <div style="background: #eef2ff; border: 1px solid #a5b4fc; border-left: 3px solid #4f46e5; border-radius: 4px; padding: 4px 6px; ${u.includePort?``:`opacity: 0.45;`}">
-                <div style="font-size: 7px; font-weight: 800; color: #3730a3;">৩. পোর্ট ও কাস্টমস ডিউটি (০০০৪)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #4338ca; margin-top: 1px;">৳ ${L(a.portBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #4338ca; font-weight: 700;">${i.count||0} টি বিল (${a.portSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #3730a3;">৩. পোর্ট ও কাস্টমস ডিউটি (০০০৪)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #4338ca; margin-top: 1px;">৳ ${L(a.portBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #4338ca; font-weight: 700;">${i.count||0} টি বিল (${a.portSharePct}%)</div>
             </div>
             <div style="background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid #d97706; border-radius: 4px; padding: 4px 6px; ${u.includeBD?``:`opacity: 0.45;`}">
-                <div style="font-size: 7px; font-weight: 800; color: #92400e;">৪. বাংলাদেশ খরচ ও ক্লিয়ারিং (০০০২)</div>
-                <div class="num-font" style="font-size: 10px; font-weight: 900; color: #b45309; margin-top: 1px;">৳ ${L(a.bdBDT)}</div>
-                <div class="num-font" style="font-size: 6.8px; color: #b45309; font-weight: 700;">সাবেক + ${n.count||0} এন্ট্রি (${a.bdSharePct}%)</div>
+                <div style="font-size: 9px; font-weight: 800; color: #92400e;">৪. বাংলাদেশ খরচ ও ক্লিয়ারিং (০০০২)</div>
+                <div class="num-font" style="font-size: 12px; font-weight: 900; color: #b45309; margin-top: 1px;">৳ ${L(a.bdBDT)}</div>
+                <div class="num-font" style="font-size: 8.8px; color: #b45309; font-weight: 700;">সাবেক + ${n.count||0} এন্ট্রি (${a.bdSharePct}%)</div>
             </div>
         </div>
 
         <div style="background: #faf5ff; border: 1.5px solid #7e22ce; border-radius: 5px; padding: 5px 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
             <div>
-                <div style="font-size: 8px; font-weight: 900; color: #581c87;">
+                <div style="font-size: 10px; font-weight: 900; color: #581c87;">
                     ${d?`সর্বমোট সমন্বিত ল্যান্ডেড কস্ট (০০০১ + ০০০৩ + ০০০৪ + ০০০২):`:`নির্বাচিত সমন্বয় (${U(m.join(` + `)||`কোনোটি নয়`)}):`}
                 </div>
-                <div style="font-size: 7.5px; font-weight: 700; color: #6b21a8; margin-top: 1px;">
+                <div style="font-size: 9.5px; font-weight: 700; color: #6b21a8; margin-top: 1px;">
                     কথায়: ${U(p)} টাকা মাত্র। ${a.landedEffectiveRate>0?`(কার্যকর ল্যান্ডেড রেট: ${a.landedEffectiveRate.toFixed(2)} টাকা/AED · ক্রয় রেট: ${a.remittanceAvgRate.toFixed(2)})`:``}
                 </div>
             </div>
             <div style="text-align: right; shrink: 0;">
-                <div class="num-font" style="font-size: 13px; font-weight: 900; color: #581c87; white-space: nowrap;">৳ ${L(f)}</div>
-                ${d?``:`<div class="num-font" style="font-size: 7px; font-weight: 700; color: #475569;">পূর্ণ ৪-স্তর মোট: ৳ ${L(a.totalCapExBDT)}</div>`}
+                <div class="num-font" style="font-size: 15px; font-weight: 900; color: #581c87; white-space: nowrap;">৳ ${L(f)}</div>
+                ${d?``:`<div class="num-font" style="font-size: 9px; font-weight: 700; color: #475569;">পূর্ণ ৪-স্তর মোট: ৳ ${L(a.totalCapExBDT)}</div>`}
             </div>
         </div>
     `,v=(o?.rows||[]).map((e,t)=>{let n=t%2==1?`background: #f8fafc;`:`background: #ffffff;`,r=e.isClosed?`#d1fae5`:`#fef3c7`,i=e.isClosed?`#065f46`:`#92400e`,a=e.isClosed?e.deliveryDate?`ডেলিভারি (${H(e.deliveryDate)})`:`সমাপ্ত`:`চলমান (Open)`,o=e.portSizes.length>0?e.portSizes.join(`, `):`—`;return`
@@ -11012,14 +11012,14 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
                 <td style="text-align: center; font-weight: 900; color: #1e293b; padding: 3px 4px;" class="num-font">${e.containerNum}</td>
                 <td style="font-weight: 700; color: #0f172a; padding: 3px 4px;">
                     ${U(e.company||`নির্ধারিত নয়`)}
-                    ${e.lcNo?`<div class="num-font" style="font-size: 6.8px; color: #475569;">L/C: ${U(e.lcNo)}</div>`:``}
+                    ${e.lcNo?`<div class="num-font" style="font-size: 8.8px; color: #475569;">L/C: ${U(e.lcNo)}</div>`:``}
                 </td>
                 <td style="text-align: center; font-weight: 700; color: #334155; padding: 3px 4px;" class="num-font">${U(o)}</td>
                 <td style="text-align: right; font-weight: 700; color: #0e7490; padding: 3px 4px;" class="num-font">$${L(e.lcUSD)}</td>
                 <td style="text-align: right; font-weight: 800; color: #0e7490; padding: 3px 4px;" class="num-font">৳ ${L(e.lcBDT)}</td>
                 <td style="text-align: right; font-weight: 800; color: #4338ca; padding: 3px 4px;" class="num-font">৳ ${L(e.portBDT)}</td>
                 <td style="text-align: right; font-weight: 900; color: #581c87; padding: 3px 4px;" class="num-font">৳ ${L(e.combinedBDT)}</td>
-                <td style="text-align: center; padding: 3px 4px;"><span style="background: ${r}; color: ${i}; padding: 1px 4px; border-radius: 3px; font-size: 6.8px; font-weight: 800;">${U(a)}</span></td>
+                <td style="text-align: center; padding: 3px 4px;"><span style="background: ${r}; color: ${i}; padding: 1px 4px; border-radius: 3px; font-size: 8.8px; font-weight: 800;">${U(a)}</span></td>
             </tr>
         `});for(let e of o?.unmatchedPortRows||[])v.push(`
             <tr style="background: #fff7ed;">
@@ -11030,7 +11030,7 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
                 <td style="text-align: right; padding: 3px 4px;" class="num-font">৳ 0</td>
                 <td style="text-align: right; font-weight: 800; color: #4338ca; padding: 3px 4px;" class="num-font">৳ ${L(e.portBDT)}</td>
                 <td style="text-align: right; font-weight: 900; color: #581c87; padding: 3px 4px;" class="num-font">৳ ${L(e.portBDT)}</td>
-                <td style="text-align: center; padding: 3px 4px;"><span style="background: #ffedd5; color: #9a3412; padding: 1px 4px; border-radius: 3px; font-size: 6.8px; font-weight: 800;">পোর্ট-০৪</span></td>
+                <td style="text-align: center; padding: 3px 4px;"><span style="background: #ffedd5; color: #9a3412; padding: 1px 4px; border-radius: 3px; font-size: 8.8px; font-weight: 800;">পোর্ট-০৪</span></td>
             </tr>
         `);let y=`
         <tr style="background: #f5f3ff; font-weight: 900;">
@@ -11038,8 +11038,8 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
             <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #0e7490;" class="num-font">$${L(o?.totals?.lcUSD||0)}</td>
             <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #0e7490;" class="num-font">৳ ${L(o?.totals?.lcBDT||0)}</td>
             <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #4338ca;" class="num-font">৳ ${L(o?.totals?.portTotalBDT||0)}</td>
-            <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #581c87; font-size: 9px;" class="num-font">৳ ${L(o?.totals?.combinedAllBDT||0)}</td>
-            <td style="text-align: center; padding: 4px; border: 1.5px solid #6d28d9; font-size: 7px; color: #581c87;">০০০৩+০০০৪</td>
+            <td style="text-align: right; padding: 4px 5px; border: 1.5px solid #6d28d9; color: #581c87; font-size: 11px;" class="num-font">৳ ${L(o?.totals?.combinedAllBDT||0)}</td>
+            <td style="text-align: center; padding: 4px; border: 1.5px solid #6d28d9; font-size: 9px; color: #581c87;">০০০৩+০০০৪</td>
         </tr>
     `,b=s?.varianceMetrics||{},x=b.statusKind===`deficit`?`#dc2626`:`#059669`,S=b.variance>0?`+`:``;return{rowsArray:v,page1HeaderHtml:h,repeatHeaderHtml:g,page1ExtraHtml:_,tableColHeaderHtml:`
         <thead>
@@ -11057,10 +11057,10 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,tableFooterRowsHtml:y,summaryHtml:`
         <div style="margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 5px; padding: 5px 8px; background: #f8fafc; page-break-inside: avoid;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3px; margin-bottom: 4px;">
-                <span style="font-size: 8px; font-weight: 900; color: #0f172a;">দুবাই দিরহাম (AED) তারল্য ও সাপ্তাহিক ক্যাশ সারাংশ (০০০১ বনাম ০০০৫ — BDT হতে সম্পূর্ণ আলাদা)</span>
-                <span class="num-font" style="font-size: 7.5px; font-weight: 700; color: #0369a1;">সর্বশেষ অডিট: ${s?.hasAudit?U(H(s.weekEndDate)):`রেকর্ড নেই`}</span>
+                <span style="font-size: 10px; font-weight: 900; color: #0f172a;">দুবাই দিরহাম (AED) তারল্য ও সাপ্তাহিক ক্যাশ সারাংশ (০০০১ বনাম ০০০৫ — BDT হতে সম্পূর্ণ আলাদা)</span>
+                <span class="num-font" style="font-size: 9.5px; font-weight: 700; color: #0369a1;">সর্বশেষ অডিট: ${s?.hasAudit?U(H(s.weekEndDate)):`রেকর্ড নেই`}</span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 7.5px;">
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 9.5px;">
                 <div><span style="color: #64748b; display: block;">মোট প্রেরিত (০০০১):</span><strong class="num-font" style="color: #047857;">${L(s?.remittedAED||0)} AED</strong></div>
                 <div><span style="color: #64748b; display: block;">ক্রয় ও খরচ (০০০৫):</span><strong class="num-font" style="color: #dc2626;">${L(P((s?.cumPurchaseAED||0)+(s?.cumExpenseAED||0)))} AED</strong></div>
                 <div><span style="color: #64748b; display: block;">থিওরেটিক্যাল ক্যাশ:</span><strong class="num-font" style="color: #0f172a;">${L(s?.theoreticalCashAED||0)} AED</strong></div>
@@ -11071,10 +11071,10 @@ _Maa Motors ERP সিস্টেম থেকে স্বয়ংক্রি�
     `,signatureHtml:`
         <div class="print-sig-block" style="margin-top: 26px; padding-top: 6px; page-break-inside: avoid; break-inside: avoid;">
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">প্রস্তুতকারক (হিসাব বিভাগ)</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">পার্টনার অনুমোদন</div>
-                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 8px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">মোহাম্মদ এমরান (স্বত্বাধিকারী)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">প্রস্তুতকারক (হিসাব বিভাগ)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">অভ্যন্তরীণ নিরীক্ষক (অফিস ইনচার্জ)</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">পার্টনার অনুমোদন</div>
+                <div style="text-align: center; border-top: 1.2px dashed #64748b; padding-top: 5px; font-size: 10px; color: #1e293b; font-weight: 700; font-family: 'Anek Bangla', sans-serif;">মোহাম্মদ এমরান (স্বত্বাধিকারী)</div>
             </div>
         </div>
     `}}var $p=null,em=[],tm=[],nm=[],rm=[],im=[],am=[],om=null,sm=null,cm=null,lm=null,um=null,dm=null,fm=null,pm={includeDubai:!0,includeLC:!0,includePort:!0,includeBD:!0};function mm(e){e&&(om=null,pm.includeDubai=!0,pm.includeLC=!0,pm.includePort=!0,pm.includeBD=!0,ym(e),gm())}function hm(){om=null,[sm,cm,lm,um,dm,fm].forEach(e=>{typeof e==`function`&&e()}),sm=null,cm=null,lm=null,um=null,dm=null,fm=null}function gm(){sm&&=(sm(),null),sm=vd.listenConsignments(e=>{em=e||[],em.length>0&&($p=$p?.id?em.find(e=>e.id===$p.id)||em.find(e=>e.status===`active`)||em[0]:em.find(e=>e.status===`active`)||em[0]),xm();let t=$p?.id||`CONSIGNMENT-01`;t===om?Sm():_m(t)});let e=$p?.id||`CONSIGNMENT-01`;e!==om&&_m(e)}function _m(e){[cm,lm,um,dm,fm].forEach(e=>{typeof e==`function`&&e()}),om=e,cm=vd.listenRemittances(e,e=>{tm=e||[],Sm()}),lm=Af.listenBDExpenses(e,e=>{nm=e||[],Sm()}),um=Tp.listenLCBills(e,e=>{rm=e||[],Sm()}),dm=tp.listenPortDutyBills(e,e=>{im=e||[],Sm()}),fm=hd.listenWeeklyAudits(e=>{am=e||[],Sm()})}function vm(){let e=$p?.id||`CONSIGNMENT-01`,t=tf($p,tm),n=Nf($p,nm),r=Od($p,rm),i=rp($p,im);return{dubaiSummary:t,bdSummary:n,lcSummary:r,portSummary:i,capex:Md(t,r,i,n,pm),matrix:Nd(rm,im),liquidity:Fd(t,am.filter(t=>(t.consignmentId||`CONSIGNMENT-01`)===e).sort((e,t)=>String(t.weekEndDate||``).localeCompare(String(e.weekEndDate||``)))[0]||null)}}function ym(e){e.innerHTML=`
@@ -14100,4 +14100,4 @@ _মা মোটরস্ ইআরপি সিস্টেম থেকে �
                     </div>
                 </div>
             </div>
-        `}catch(e){console.error(`Dashboard load error`,e),t.innerHTML=`<div class="text-center py-8 text-red-400 font-bold italic">সামারি লোড করতে সমস্যা হয়েছে!</div>`}}typeof window<`u`&&(window.bankingApp={renderBankingLedger:db,openTransactionModal:e=>sb(e,cb,fb),loadBankingDashboard:mb,viewAccountLedger:(e,t)=>{typeof window<`u`&&window.bankingApp&&(window.bankingApp.isCurrentAccountCash=t),tb(e,t)},setCategoryFilter:e=>{lb=e,document.querySelectorAll(`.banking-tab-btn`).forEach(t=>{t.className=t.getAttribute(`data-tab`)===e?`banking-tab-btn active px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-purple-600 text-white shadow-md`:`banking-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-800 text-slate-400 hover:text-white`}),pb()},handleSearch:e=>{ub=e||``,pb()},loadLedgerTable:nb,printLedger:ib,exportLedgerExcel:ab,shareLedgerWhatsApp:rb,deleteBankingTransaction:ob,openAnchorModal:async(e,t)=>{let{openAccountAnchorModal:n}=await S(async()=>{let{openAccountAnchorModal:e}=await import(`./banking-anchor-modal-C4DGmcTc.js`);return{openAccountAnchorModal:e}},__vite__mapDeps([15,1,2,3,4,5,12,6,7,8,9]));n(e,t,()=>{nb(e,t),typeof fb==`function`&&fb()})},refreshCards:fb},window.renderBankingLedger=db),window.app={login:Wv,loginWithGoogle:Gv,logout:Kv,toggleSidebar:()=>document.getElementById(`app-sidebar`)?.classList.toggle(`open`),toggleSidebarCollapse:Hv,toggleCalculator:()=>document.getElementById(`calculator-widget`)?.classList.toggle(`hidden`)},document.addEventListener(`DOMContentLoaded`,()=>{let e=new URLSearchParams(window.location.search);if(e.get(`view`)===`public-stmt`&&e.get(`id`)){(async()=>{(await S(()=>import(`./statement-print-C-ZoGPyC.js`),__vite__mapDeps([13,1,2,3,4,5,12,6,7,8,9,10]))).renderPublicStatementView(e.get(`id`))})();return}if(e.get(`view`)===`public-memo`&&e.get(`id`)){(async()=>{(await S(()=>import(`./receipt-engine-BQ7PMr6D.js`),__vite__mapDeps([0,1,2,3,4,5,6,7,8,9,10]))).renderPublicMemoView(e.get(`id`))})();return}if(e.get(`view`)===`boss-card`&&e.get(`id`)){(async()=>{(await S(()=>import(`./boss-live-card-Q9f9QdjZ.js`),__vite__mapDeps([16,2,1,3,4,5,12,6,7,8,9]))).renderBossLiveCard(e.get(`id`),e.get(`key`))})();return}let t=e.get(`state`)||``;if(e.get(`view`)===`boss-connect`||t.startsWith(`boss-connect`)){(async()=>{(await S(()=>import(`./boss-google-connect-Di-aoGwe.js`),__vite__mapDeps([17,2,1,3,4,5,12,6,7,8,9]))).renderBossGoogleConnect()})();return}Yv(),Gy(),ty(),te(),By(),Cv(),Tv(),Se(),O(),xe(),be(),localStorage.getItem(`sidebarCollapsed`)===`true`&&document.getElementById(`app-sidebar`)?.classList.add(`collapsed`);let n=[{label:`MC`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`MR`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`M+`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`M-`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`C`,class:`bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20`},{label:`⌫`,class:`bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/50`},{label:`%`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black border border-slate-700/50`},{label:`/`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black border border-slate-700/50`},{label:`7`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`8`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`9`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`*`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black border border-slate-700/50`},{label:`4`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`5`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`6`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`-`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black text-xl border border-slate-700/50`},{label:`1`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`2`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`3`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`+`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black text-xl border border-slate-700/50`},{label:`0`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`00`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30 text-sm`},{label:`000`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30 text-[11px]`},{label:`.`,class:`bg-slate-800/60 text-white hover:bg-slate-700 font-black border border-slate-700/30 text-xl pb-1`},{label:`=`,class:`col-span-4 bg-blue-600 text-white hover:bg-blue-500 font-black shadow-lg shadow-blue-500/30 border border-blue-500`}],r=document.getElementById(`calc-buttons`);r&&(r.innerHTML=n.map(e=>`<button onclick="window.handleCalc('${e.label}')" class="h-full min-h-[36px] rounded-xl text-sm sm:text-base transition-all active:scale-95 ${e.class} flex items-center justify-center">${e.label}</button>`).join(``)),hy(),yy(),(async()=>{try{await(await S(()=>Promise.resolve().then(()=>yn),void 0)).initDailyAutoLabelSync()}catch(e){console.error(`Daily smart label auto sync error:`,e)}})(),(async()=>{try{await(await S(()=>import(`./account-healing-jj82hrE_.js`),__vite__mapDeps([18,1,2,3,4,5,12,6,7,8,9]))).autoHealCorruptedAccountsSilent()}catch(e){console.error(`Account auto heal error:`,e)}})()});export{ft as a,nt as c,dt as i,Ze as l,Or as n,vt as o,Dr as r,mt as s,Uh as t,Qe as u};
+        `}catch(e){console.error(`Dashboard load error`,e),t.innerHTML=`<div class="text-center py-8 text-red-400 font-bold italic">সামারি লোড করতে সমস্যা হয়েছে!</div>`}}typeof window<`u`&&(window.bankingApp={renderBankingLedger:db,openTransactionModal:e=>sb(e,cb,fb),loadBankingDashboard:mb,viewAccountLedger:(e,t)=>{typeof window<`u`&&window.bankingApp&&(window.bankingApp.isCurrentAccountCash=t),tb(e,t)},setCategoryFilter:e=>{lb=e,document.querySelectorAll(`.banking-tab-btn`).forEach(t=>{t.className=t.getAttribute(`data-tab`)===e?`banking-tab-btn active px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-purple-600 text-white shadow-md`:`banking-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-800 text-slate-400 hover:text-white`}),pb()},handleSearch:e=>{ub=e||``,pb()},loadLedgerTable:nb,printLedger:ib,exportLedgerExcel:ab,shareLedgerWhatsApp:rb,deleteBankingTransaction:ob,openAnchorModal:async(e,t)=>{let{openAccountAnchorModal:n}=await S(async()=>{let{openAccountAnchorModal:e}=await import(`./banking-anchor-modal-C4DGmcTc.js`);return{openAccountAnchorModal:e}},__vite__mapDeps([15,1,2,3,4,5,12,6,7,8,9]));n(e,t,()=>{nb(e,t),typeof fb==`function`&&fb()})},refreshCards:fb},window.renderBankingLedger=db),window.app={login:Wv,loginWithGoogle:Gv,logout:Kv,toggleSidebar:()=>document.getElementById(`app-sidebar`)?.classList.toggle(`open`),toggleSidebarCollapse:Hv,toggleCalculator:()=>document.getElementById(`calculator-widget`)?.classList.toggle(`hidden`)},document.addEventListener(`DOMContentLoaded`,()=>{let e=new URLSearchParams(window.location.search);if(e.get(`view`)===`public-stmt`&&e.get(`id`)){(async()=>{(await S(()=>import(`./statement-print-C-ZoGPyC.js`),__vite__mapDeps([13,1,2,3,4,5,12,6,7,8,9,10]))).renderPublicStatementView(e.get(`id`))})();return}if(e.get(`view`)===`public-memo`&&e.get(`id`)){(async()=>{(await S(()=>import(`./receipt-engine-BQ7PMr6D.js`),__vite__mapDeps([0,1,2,3,4,5,6,7,8,9,10]))).renderPublicMemoView(e.get(`id`))})();return}if(e.get(`view`)===`boss-card`&&e.get(`id`)){(async()=>{(await S(()=>import(`./boss-live-card-RArMDUFw.js`),__vite__mapDeps([16,2,1,3,4,5,12,6,7,8,9]))).renderBossLiveCard(e.get(`id`),e.get(`key`))})();return}let t=e.get(`state`)||``;if(e.get(`view`)===`boss-connect`||t.startsWith(`boss-connect`)){(async()=>{(await S(()=>import(`./boss-google-connect-Cz6RRwZa.js`),__vite__mapDeps([17,2,1,3,4,5,12,6,7,8,9]))).renderBossGoogleConnect()})();return}Yv(),Gy(),ty(),te(),By(),Cv(),Tv(),Se(),O(),xe(),be(),localStorage.getItem(`sidebarCollapsed`)===`true`&&document.getElementById(`app-sidebar`)?.classList.add(`collapsed`);let n=[{label:`MC`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`MR`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`M+`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`M-`,class:`bg-slate-800 text-slate-400 text-[11px] font-bold hover:bg-slate-700`},{label:`C`,class:`bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20`},{label:`⌫`,class:`bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700/50`},{label:`%`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black border border-slate-700/50`},{label:`/`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black border border-slate-700/50`},{label:`7`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`8`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`9`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`*`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black border border-slate-700/50`},{label:`4`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`5`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`6`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`-`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black text-xl border border-slate-700/50`},{label:`1`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`2`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`3`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`+`,class:`bg-slate-800 text-blue-400 hover:bg-blue-600 hover:text-white font-black text-xl border border-slate-700/50`},{label:`0`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30`},{label:`00`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30 text-sm`},{label:`000`,class:`bg-slate-800/60 text-white hover:bg-slate-700 border border-slate-700/30 text-[11px]`},{label:`.`,class:`bg-slate-800/60 text-white hover:bg-slate-700 font-black border border-slate-700/30 text-xl pb-1`},{label:`=`,class:`col-span-4 bg-blue-600 text-white hover:bg-blue-500 font-black shadow-lg shadow-blue-500/30 border border-blue-500`}],r=document.getElementById(`calc-buttons`);r&&(r.innerHTML=n.map(e=>`<button onclick="window.handleCalc('${e.label}')" class="h-full min-h-[36px] rounded-xl text-sm sm:text-base transition-all active:scale-95 ${e.class} flex items-center justify-center">${e.label}</button>`).join(``)),hy(),yy(),(async()=>{try{await(await S(()=>Promise.resolve().then(()=>yn),void 0)).initDailyAutoLabelSync()}catch(e){console.error(`Daily smart label auto sync error:`,e)}})(),(async()=>{try{await(await S(()=>import(`./account-healing-jj82hrE_.js`),__vite__mapDeps([18,1,2,3,4,5,12,6,7,8,9]))).autoHealCorruptedAccountsSilent()}catch(e){console.error(`Account auto heal error:`,e)}})()});export{ft as a,nt as c,dt as i,Ze as l,Or as n,vt as o,Dr as r,mt as s,Uh as t,Qe as u};
