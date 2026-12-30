@@ -142,7 +142,7 @@ function renderAuditResultsContent(container, summary, memos) {
                 <div class="space-y-1">
                     <div class="font-black text-cyan-300 text-sm">তথ্য: ${summary.splitMemos.length}টি মেমো নম্বরে একাধিক তারিখের বৈধ সেলস বা লেস সমন্বয় রয়েছে</div>
                     <div class="text-slate-300">একই মেমো স্লিপে ভিন্ন ভিন্ন তারিখে বিক্রয় বা পরবর্তীতে লেস দেওয়ার কারণে একাধিক এন্ট্রি পাওয়া গেছে:</div>
-                    <div class="flex flex-wrap gap-1.5 pt-1">${summary.splitMemos.map(d => `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 font-mono font-black border border-cyan-500/30">#${d.number} (${d.count}টি${d.hasLess ? ' • লেস সহ' : ''})</span>`).join('')}</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">${summary.splitMemos.map(d => `<button type="button" onclick="window.searchMemoDirectly('${d.number}')" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 font-mono font-black border border-cyan-500/30 cursor-pointer transition-all" title="ক্লিক করে #${d.number}-এর সমন্বিত হিসাব দেখুন">#${d.number} (${d.count}টি • ৳${formatAmountWithComma(d.totalBill || 0)}${d.hasLess ? ' • লেস সহ' : ''})</button>`).join('')}</div>
                 </div>
             </div>
         `;

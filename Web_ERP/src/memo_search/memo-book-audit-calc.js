@@ -119,7 +119,8 @@ export function calculateBookAuditSummary(memos = [], startNo, endNo) {
                     number: i,
                     count: voucherCounts[i],
                     dates: [...new Set(group.map(g => g.date))],
-                    hasLess: group.some(g => String(g.receivedType || '').toLowerCase() === 'less')
+                    hasLess: group.some(g => String(g.receivedType || '').toLowerCase() === 'less'),
+                    totalBill: group.reduce((sum, g) => safeRound(sum + (Number(g.bill) || 0)), 0)
                 });
             }
         }
