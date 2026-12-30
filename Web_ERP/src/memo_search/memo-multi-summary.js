@@ -96,13 +96,13 @@ export function renderMultiMemoSummaryHTML(voucherNo, list = [], activeIdx = 0) 
         `;
     }).join('');
 
-    const sortedForTable = [...list].sort((a, b) => {
-        const dA = toDBDate(a.date || '');
-        const dB = toDBDate(b.date || '');
+    const sortedForTable = list.map((item, origIdx) => ({ item, origIdx })).sort((a, b) => {
+        const dA = toDBDate(a.item.date || '');
+        const dB = toDBDate(b.item.date || '');
         return dA.localeCompare(dB);
     });
 
-    const tableRowsHtml = sortedForTable.map((m, idx) => {
+    const tableRowsHtml = sortedForTable.map(({ item: m, origIdx }, idx) => {
         const bill = safeRound(Number(m.bill) || 0);
         const rawPaid = safeRound(Number(m.paid) || 0);
         const isLess = String(m.receivedType || '').toLowerCase() === 'less';
@@ -111,7 +111,7 @@ export function renderMultiMemoSummaryHTML(voucherNo, list = [], activeIdx = 0) 
         const cleanCust = String(m.customerName || 'গ্রাহক').replace(/^\[.*?\]\s*/, '').trim();
         const noteStr = m.notes || m.receivedFrom || '-';
         return `
-            <tr class="border-b border-slate-800/70 hover:bg-slate-800/40 text-xs">
+            <tr onclick="window.selectSpecificMemoMatch(${origIdx})" class="border-b border-slate-800/70 hover:bg-slate-800/60 text-xs cursor-pointer transition-colors" title="ক্লিক করে এই এন্ট্রির বিস্তারিত দেখুন">
                 <td class="py-2 px-2.5 text-center text-slate-500 font-mono">${idx + 1}</td>
                 <td class="py-2 px-2.5 text-slate-300 font-mono whitespace-nowrap">${formatAppDate(m.date)}</td>
                 <td class="py-2 px-2.5 text-white font-bold">${escapeHTML(cleanCust)}</td>

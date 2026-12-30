@@ -289,15 +289,16 @@ export async function executeMemoSearch(query) {
 
         window._currentAdjacentMemos = adjacent;
 
+        const resolvedVoucherNo = _currentVoucherNo || cleanQ;
         if (list.length > 1 && multipleArea) {
             multipleArea.classList.remove('hidden');
-            multipleArea.innerHTML = renderMultiMemoSummaryHTML(voucherNo, list, 0);
+            multipleArea.innerHTML = renderMultiMemoSummaryHTML(resolvedVoucherNo, list, 0);
             window._currentMemoSearchResults = list;
-            window._currentMultiMemoVoucher = voucherNo;
+            window._currentMultiMemoVoucher = resolvedVoucherNo;
         } else if (multipleArea) {
             multipleArea.classList.add('hidden');
             window._currentMemoSearchResults = list;
-            window._currentMultiMemoVoucher = voucherNo;
+            window._currentMultiMemoVoucher = resolvedVoucherNo;
         }
 
         resultArea.innerHTML = renderMemoCardHTML(activeTxn, adjacent, lifetimeStats);
@@ -406,6 +407,10 @@ window.selectSpecificMemoMatch = async function(idx) {
 };
 
 window.searchMemoDirectly = function(memoNo) {
+    const singleView = document.getElementById('memo-single-view');
+    if (singleView && singleView.classList.contains('hidden') && typeof window.switchMemoSearchTab === 'function') {
+        window.switchMemoSearchTab('single');
+    }
     const input = document.getElementById('memo-search-input');
     if (input) {
         input.value = memoNo;
