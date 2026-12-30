@@ -1,6 +1,6 @@
 // --- Ledger Module (Modular Architecture) ---
 import { CustomerDAO, TransactionDAO } from './dao.js';
-import { updateLiveWords, promptSecurityPin, handleError, parseAmount, showToast } from './utils.js';
+import { updateLiveWords, promptSecurityPin, handleError, parseAmount, showToast, safeRound, toDBDate } from './utils.js';
 import { getCustomerCache, initCustomerCache } from './customer/index.js';
 import { filterCustomerCombobox } from './shared/components/customer-combobox.js';
 import { reconcileSingleCustomerBalance } from './admin/balance-recon-heal.js';
@@ -15,6 +15,7 @@ import { initLedgerHotkeys } from './ledger/ledger-hotkeys.js';
 let editingRef = { id: null, oldBill: 0, oldPaid: 0 };
 let recentTxnsListener = null, currentLedgerTxns = [], currentLedgerTxnsMap = {};
 let lastVisibleDoc = null, pageStack = [], balanceStack = [], currentPage = 1;
+let customerSortedTxns = [], cachedCustomerId = null;
 const pageSize = 20;
 
 const stateRefs = { currentLedgerTxns, currentLedgerTxnsMap };
@@ -31,6 +32,8 @@ export async function loadRecentTransactions(filterVoucher = null, filterCustome
         pageStack = [];
         balanceStack = [];
         currentPage = 1;
+        customerSortedTxns = [];
+        cachedCustomerId = null;
     }
 
     if (filterCustomer === null && !filterVoucher) {
@@ -45,20 +48,63 @@ export async function loadRecentTransactions(filterVoucher = null, filterCustome
 
     try {
         let results;
+        let startBalance = null;
+
         if (filterVoucher) {
             const txns = await TransactionDAO.getByVoucher(filterVoucher);
             results = { data: txns, lastDoc: null, count: txns.length };
             if (paginationEl) paginationEl.classList.add('hidden');
+        } else if (filterCustomer) {
+            // Chronological Date-Sorted Pagination for Selected Customer (fixes backdated entries appearing on wrong page)
+            if (direction === 'reset' || cachedCustomerId !== filterCustomer || customerSortedTxns.length === 0) {
+                try {
+                    const reconRes = await reconcileSingleCustomerBalance(filterCustomer);
+                    if (reconRes && reconRes.healed) updateLedgerLiveText();
+                } catch (reconErr) { console.error("Ledger JIT Recon Error:", reconErr); }
+
+                const allCustTxns = await TransactionDAO.getByCustomer(filterCustomer);
+                allCustTxns.sort((a, b) => {
+                    const dA = toDBDate(a.date || (a.createdAt?.toDate ? a.createdAt.toDate() : a.createdAt)) || '';
+                    const dB = toDBDate(b.date || (b.createdAt?.toDate ? b.createdAt.toDate() : b.createdAt)) || '';
+                    if (dA !== dB) return dB.localeCompare(dA);
+                    const isOpenA = String(a.voucherNo || '').trim().toUpperCase() === 'OPENING';
+                    const isOpenB = String(b.voucherNo || '').trim().toUpperCase() === 'OPENING';
+                    if (isOpenA !== isOpenB) return isOpenA ? 1 : -1;
+                    const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+                    const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+                    return tB - tA;
+                });
+
+                const currentCustomer = (getCustomerCache() || []).find(c => c.id === filterCustomer);
+                let running = safeRound(Number(currentCustomer?.totalDue || 0));
+                allCustTxns.forEach(item => {
+                    item._runningBalance = running;
+                    running = safeRound(running - ((Number(item.bill) || 0) - (Number(item.paid) || 0)));
+                });
+
+                customerSortedTxns = allCustTxns;
+                cachedCustomerId = filterCustomer;
+            }
+
+            const startIdx = Math.max(0, (currentPage - 1) * pageSize);
+            const pageData = customerSortedTxns.slice(startIdx, startIdx + pageSize);
+            results = { data: pageData, lastDoc: null, count: pageData.length };
+            startBalance = pageData.length > 0 ? pageData[0]._runningBalance : 0;
+
+            if (paginationEl) {
+                paginationEl.classList.remove('hidden');
+                const pageDisplay = document.getElementById('current-page-display');
+                if (pageDisplay) pageDisplay.innerText = currentPage;
+                const prevBtn = document.getElementById('prev-page'); const nextBtn = document.getElementById('next-page');
+                if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                if (nextBtn) nextBtn.disabled = (startIdx + pageSize) >= customerSortedTxns.length;
+            }
         } else {
-            const filters = filterCustomer ? [{ field: 'customerId', op: '==', value: filterCustomer }] : [];
+            const filters = [];
             if (dashTbody && !tbody) return TransactionDAO.listenRecent(5, transactions => renderRows(transactions, dashTbody));
 
             let cursor = (direction === 'next') ? lastVisibleDoc : (direction === 'prev' ? (pageStack.length > 1 ? pageStack[pageStack.length - 2] : null) : null);
-
-            if (filterCustomer) {
-                try { results = await TransactionDAO.getByPage(pageSize, cursor, 'createdAt', 'desc', filters); } 
-                catch (idxErr) { results = await TransactionDAO.getByPage(pageSize, cursor, 'date', 'desc', filters); }
-            } else { results = await TransactionDAO.getByPage(pageSize, cursor, 'createdAt', 'desc', filters); }
+            results = await TransactionDAO.getByPage(pageSize, cursor, 'createdAt', 'desc', filters);
 
             lastVisibleDoc = results.lastDoc;
             if (direction === 'next') { if (cursor) pageStack.push(cursor); } else if (direction === 'prev') { pageStack.pop(); }
@@ -73,37 +119,6 @@ export async function loadRecentTransactions(filterVoucher = null, filterCustome
             }
         }
 
-        if (results?.data && filterCustomer) {
-            results.data.sort((a, b) => {
-                const dDiff = new Date(b.date) - new Date(a.date);
-                if (dDiff !== 0) return dDiff;
-                const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
-                const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
-                return tB - tA;
-            });
-        }
-
-        let startBalance = null;
-        if (filterCustomer) {
-            if (direction === 'reset' || balanceStack.length === 0) {
-                try {
-                    const reconRes = await reconcileSingleCustomerBalance(filterCustomer);
-                    if (reconRes && reconRes.healed) updateLedgerLiveText();
-                } catch (reconErr) { console.error("Ledger JIT Recon Error:", reconErr); }
-                const currentCustomer = (getCustomerCache() || []).find(c => c.id === filterCustomer);
-                startBalance = Number(currentCustomer?.totalDue || 0);
-                balanceStack = [startBalance];
-            } else {
-                const stackIdx = currentPage - 1; // BUG-02 Fix
-                if (balanceStack[stackIdx] !== undefined) {
-                    startBalance = balanceStack[stackIdx];
-                } else {
-                    console.warn(`[BUG-02] balanceStack[${stackIdx}] undefined, resetting`);
-                    const fc = (getCustomerCache() || []).find(c => c.id === filterCustomer);
-                    startBalance = Number(fc?.totalDue || 0); balanceStack = [startBalance];
-                }
-            }
-        }
         const activeTbody = document.getElementById('ledger-list') || document.getElementById('recent-txn-list');
         if (!activeTbody) return;
         const renderRes = renderRows(results.data, activeTbody, startBalance);
@@ -118,6 +133,7 @@ export async function loadRecentTransactions(filterVoucher = null, filterCustome
 
 export function filterLedgerByCustomer(custId) {
     lastVisibleDoc = null; pageStack = []; balanceStack = []; currentPage = 1;
+    customerSortedTxns = []; cachedCustomerId = null;
     const phoneInput = document.getElementById('ledger-cust-phone');
     const addressInput = document.getElementById('ledger-cust-address');
     if (custId) {
@@ -146,6 +162,7 @@ export function renderLedger(container, params) {
         filterLedgerByCustomer
     });
     currentPage = 1; pageStack = []; balanceStack = []; lastVisibleDoc = null;
+    customerSortedTxns = []; cachedCustomerId = null;
 }
 
 export async function saveTransaction() {
