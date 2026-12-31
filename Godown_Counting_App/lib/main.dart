@@ -64,14 +64,6 @@ class MaaMotorsGodownApp extends StatelessWidget {
             elevation: 0,
             centerTitle: false,
           ),
-          cardTheme: CardThemeData(
-            color: AppColors.s1Dark,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.s2Dark, width: 1),
-            ),
-          ),
           inputDecorationTheme: InputDecorationTheme(
             filled: true,
             fillColor: AppColors.bgDark,
