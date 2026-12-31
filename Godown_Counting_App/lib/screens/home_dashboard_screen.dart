@@ -3,7 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../models/challan_model.dart';
 import '../providers/counting_provider.dart';
+import '../services/app_control_service.dart';
 import '../services/customer_directory_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../utils/app_colors.dart';
 import '../utils/bangla_tools.dart';
 import 'challan_view_screen.dart';
@@ -24,6 +26,7 @@ class HomeDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CountingProvider>();
+    final ctrl = context.watch<AppControlService>();
     final recent = provider.sessionHistory.take(5).toList();
     final pendingCount = provider.pendingSyncCount;
 
@@ -34,6 +37,7 @@ class HomeDashboardScreen extends StatelessWidget {
         onRefresh: () async {
           await provider.syncPendingNow();
           await CustomerDirectoryService().syncFromErpCloud();
+          await ctrl.syncWithErpCloud();
         },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -89,7 +93,7 @@ class HomeDashboardScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          "M/S. MAA-MOTOR'S • গোডাউন চালান ERP v2.0",
+                          "M/S. MAA-MOTOR'S • v2.1 (${ctrl.activeStaffName})",
                           style: GoogleFonts.inter(
                             color: AppColors.primary,
                             fontSize: 10.5,
@@ -157,7 +161,44 @@ class HomeDashboardScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+
+            if (ctrl.hasUpdateAvailable)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.amber.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.amber),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.system_update_rounded, color: AppColors.amber),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'নতুন ভার্সন v${ctrl.config.latestVersion} পাওয়া গেছে!',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
+                      ),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.amber,
+                        foregroundColor: AppColors.textOnAccent,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      ),
+                      onPressed: () async {
+                        final uri = Uri.tryParse(ctrl.config.apkDownloadUrl);
+                        if (uri != null) {
+                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      child: const Text('আপডেট', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                    ),
+                  ],
+                ),
+              ),
 
             // 2. 4 ERP KPI Cards (2x2 Grid)
             GridView.count(

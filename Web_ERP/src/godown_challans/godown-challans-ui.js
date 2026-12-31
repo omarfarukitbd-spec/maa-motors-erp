@@ -1,6 +1,7 @@
 import { GodownChallansDAO } from './godown-challans-dao.js';
 import { showToast } from '../utils.js';
 import { viewGodownChallanDetail, deleteGodownChallan } from './godown-challans-modal.js';
+import { renderGodownAppControlPanel } from './godown-app-control-ui.js';
 
 let _challansCache = [];
 let _activeFilter = 'all'; // 'all' | 'inward' | 'outward' | 'today'
@@ -147,11 +148,20 @@ export function renderGodownChallansUI(container, params = {}) {
                         <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
                         <span>লাইভ সিঙ্ক চালু</span>
                     </span>
+                    <button id="btn-toggle-app-control" class="px-3.5 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 rounded-xl text-xs font-black transition-all border border-cyan-500/40 cursor-pointer">
+                        <i class="fa-solid fa-sliders mr-1"></i> <span>অ্যাপ কন্ট্রোল প্যানেল</span>
+                    </button>
                     <button id="btn-refresh-challans" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all border border-slate-700 cursor-pointer">
                         <i class="fa-solid fa-rotate mr-1"></i> রিফ্রেশ
                     </button>
                 </div>
             </div>
+
+            <!-- Central App Control Panel Container (Hidden by default) -->
+            <div id="godown-app-control-container" class="hidden"></div>
+
+            <!-- Challans Register Main Body -->
+            <div id="godown-challans-main-body" class="space-y-6">
 
             <!-- KPI Cards -->
             <div id="godown-kpi-container" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -206,10 +216,30 @@ export function renderGodownChallansUI(container, params = {}) {
                     </table>
                 </div>
             </div>
+            </div>
         </div>
     `;
 
     // Attach listeners
+    const appCtrlBtn = document.getElementById('btn-toggle-app-control');
+    const appCtrlBox = document.getElementById('godown-app-control-container');
+    const mainBody = document.getElementById('godown-challans-main-body');
+    if (appCtrlBtn && appCtrlBox && mainBody) {
+        appCtrlBtn.onclick = () => {
+            const showingCtrl = !appCtrlBox.classList.contains('hidden');
+            if (showingCtrl) {
+                appCtrlBox.classList.add('hidden');
+                mainBody.classList.remove('hidden');
+                appCtrlBtn.innerHTML = `<i class="fa-solid fa-sliders mr-1"></i> <span>অ্যাপ কন্ট্রোল প্যানেল</span>`;
+            } else {
+                mainBody.classList.add('hidden');
+                appCtrlBox.classList.remove('hidden');
+                appCtrlBtn.innerHTML = `<i class="fa-solid fa-arrow-left mr-1"></i> <span>চালান তালিকায় ফিরুন</span>`;
+                renderGodownAppControlPanel(appCtrlBox);
+            }
+        };
+    }
+
     const refreshBtn = document.getElementById('btn-refresh-challans');
     if (refreshBtn) {
         refreshBtn.onclick = async () => {

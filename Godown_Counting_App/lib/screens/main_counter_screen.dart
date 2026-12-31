@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../models/challan_model.dart';
 import '../models/part_item_model.dart';
 import '../providers/counting_provider.dart';
+import '../services/app_control_service.dart';
 import '../services/audio_engine_service.dart';
 import '../services/parts_catalog_service.dart';
+import '../services/volume_button_service.dart';
 import '../utils/app_colors.dart';
 import '../widgets/challan_finalize_sheet.dart';
 import '../widgets/part_search_overlay.dart';
 import '../widgets/tally_mark_widget.dart';
+import 'camera_ai_counter_screen.dart';
 import 'challan_view_screen.dart';
 
-/// M/S. MAA-MOTOR'S ERP v2.0 — 1-Hand Studio Voice Counter & Live Cart
+/// M/S. MAA-MOTOR'S ERP v2.1 — Studio Voice Counter + Volume Keys + Target + Voice Search + AI Camera
 class MainCounterScreen extends StatefulWidget {
   final VoidCallback? onChallanCreated;
   const MainCounterScreen({super.key, this.onChallanCreated});
@@ -23,19 +27,36 @@ class MainCounterScreen extends StatefulWidget {
 
 class _MainCounterScreenState extends State<MainCounterScreen> {
   final AudioEngineService _audio = AudioEngineService();
+  final VolumeButtonService _volService = VolumeButtonService();
 
   PartItem? _selectedPart;
   int _activeCount = 0;
+  int? _targetCount;
+  bool _volumeCounterOn = false;
   final List<int> _undoStack = [];
   final List<int> _redoStack = [];
 
   @override
   void initState() {
     super.initState();
+    WakelockPlus.enable();
     final parts = PartsCatalogService().allParts;
     if (parts.isNotEmpty) {
       _selectedPart = parts.first;
     }
+    _volService.onVolumeUp = () {
+      if (mounted) _applyDelta(1);
+    };
+    _volService.onVolumeDown = () {
+      if (mounted) _undo();
+    };
+  }
+
+  @override
+  void dispose() {
+    _volService.setEnabled(false);
+    WakelockPlus.disable();
+    super.dispose();
   }
 
   void _applyDelta(int delta) {
@@ -46,7 +67,10 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
       _redoStack.clear();
       _activeCount = next;
     });
-    if (_activeCount > 0) {
+
+    if (_targetCount != null && _activeCount == _targetCount) {
+      _audio.playCompleteSound();
+    } else if (_activeCount > 0) {
       _audio.playCountVoice(_activeCount);
     } else {
       _audio.playUndoSound();
@@ -71,6 +95,27 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
     _audio.playRedoSound();
   }
 
+  void _toggleVolumeMode() {
+    final next = !_volumeCounterOn;
+    setState(() => _volumeCounterOn = next);
+    _volService.setEnabled(next);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: next ? AppColors.primary : AppColors.s2Dark,
+        duration: const Duration(milliseconds: 1400),
+        content: Text(
+          next
+              ? 'ভলিউম বাটন চালু: Volume Up (+1), Volume Down (Undo)'
+              : 'ভলিউম বাটন কাউন্টার বন্ধ করা হয়েছে',
+          style: TextStyle(
+            color: next ? AppColors.textOnAccent : Colors.white,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+
   void _cycleVoiceMode() {
     setState(() {
       if (!_audio.isSoundEnabled) {
@@ -86,28 +131,100 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
 
   String get _voiceLabel {
     if (!_audio.isSoundEnabled) return 'মিউট';
-    return _audio.currentLanguage == VoiceLanguage.english ? 'EN ভয়েস' : 'BN ভয়েস';
+    return _audio.currentLanguage == VoiceLanguage.english ? 'EN' : 'BN';
   }
 
-  IconData get _voiceIcon {
-    if (!_audio.isSoundEnabled) return Icons.volume_off_rounded;
-    return Icons.volume_up_rounded;
-  }
-
-  Future<void> _openPartPicker() async {
+  Future<void> _openPartPicker({bool voiceStart = false}) async {
     final picked = await showModalBottomSheet<PartItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const PartSearchOverlay(),
+      builder: (_) => PartSearchOverlay(autoStartVoice: voiceStart),
     );
     if (picked != null) {
       setState(() {
         _selectedPart = picked;
         _activeCount = 0;
+        _targetCount = null;
         _undoStack.clear();
         _redoStack.clear();
       });
+    }
+  }
+
+  Future<void> _openTargetDialog() async {
+    final ctrl = TextEditingController(text: _targetCount?.toString() ?? '');
+    final res = await showDialog<int?>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.s1Dark,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text(
+          'কন্টেইনার / প্যাকিং টার্গেট সেট করুন',
+          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+        ),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          style: GoogleFonts.inter(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+          decoration: const InputDecoration(
+            labelText: 'টার্গেট পিস (যেমন: 50)',
+            hintText: 'খালি রাখলে টার্গেট বন্ধ হবে',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 0),
+            child: const Text('বন্ধ করুন', style: TextStyle(color: AppColors.danger)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnAccent,
+            ),
+            onPressed: () {
+              final val = int.tryParse(ctrl.text.trim()) ?? 0;
+              Navigator.pop(ctx, val);
+            },
+            child: const Text('সেট করুন', style: TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ],
+      ),
+    );
+    if (res != null && mounted) {
+      setState(() {
+        _targetCount = res > 0 ? res : null;
+      });
+    }
+  }
+
+  Future<void> _openAiCameraCounter() async {
+    final prevVol = _volumeCounterOn;
+    if (prevVol) _volService.setEnabled(false);
+
+    final detected = await Navigator.push<int>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CameraAiCounterScreen(
+          partName: _selectedPart?.nameBn ?? 'অটো পার্টস',
+        ),
+      ),
+    );
+
+    if (prevVol) _volService.setEnabled(true);
+
+    if (detected != null && detected > 0 && mounted) {
+      _applyDelta(detected);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.emerald,
+          content: Text(
+            'AI ক্যামেরা থেকে $detected পিস যোগ হয়েছে!',
+            style: const TextStyle(color: AppColors.textOnAccent, fontWeight: FontWeight.w800),
+          ),
+        ),
+      );
     }
   }
 
@@ -139,6 +256,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
 
     setState(() {
       _activeCount = 0;
+      _targetCount = null;
       _undoStack.clear();
       _redoStack.clear();
     });
@@ -149,10 +267,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
         duration: const Duration(milliseconds: 1400),
         content: Text(
           '$addedName ($addedQty) চালান কার্টে যুক্ত হয়েছে',
-          style: const TextStyle(
-            color: AppColors.textOnAccent,
-            fontWeight: FontWeight.w800,
-          ),
+          style: const TextStyle(color: AppColors.textOnAccent, fontWeight: FontWeight.w800),
         ),
       ),
     );
@@ -240,10 +355,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
                                               ),
                                               Text(
                                                 it.rootGroup,
-                                                style: const TextStyle(
-                                                  color: AppColors.muDark,
-                                                  fontSize: 11,
-                                                ),
+                                                style: const TextStyle(color: AppColors.muDark, fontSize: 11),
                                               ),
                                             ],
                                           ),
@@ -306,7 +418,6 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
 
   Future<void> _openFinalizeChallan() async {
     final provider = context.read<CountingProvider>();
-    // Auto-include active un-added count if user taps finalize directly
     if (_activeCount > 0 && _selectedPart != null) {
       provider.addOrMergeCartItem(
         ChallanItem(
@@ -319,6 +430,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
       );
       setState(() {
         _activeCount = 0;
+        _targetCount = null;
         _undoStack.clear();
         _redoStack.clear();
       });
@@ -345,9 +457,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
       _audio.playCompleteSound();
       await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => ChallanViewScreen(challan: created),
-        ),
+        MaterialPageRoute(builder: (_) => ChallanViewScreen(challan: created)),
       );
       widget.onChallanCreated?.call();
     }
@@ -356,15 +466,32 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CountingProvider>();
+    final ctrl = context.watch<AppControlService>();
+    final cfg = ctrl.config;
     final isInward = provider.sessionType == 'inward';
     final modeColor = isInward ? AppColors.sky : AppColors.emerald;
+
+    // Target Matching State
+    Color surfaceAccent = modeColor;
+    String? targetBanner;
+    if (_targetCount != null && _targetCount! > 0) {
+      if (_activeCount == _targetCount) {
+        surfaceAccent = AppColors.emerald;
+        targetBanner = 'টার্গেট পূর্ণ! ($_activeCount / $_targetCount)';
+      } else if (_activeCount > _targetCount!) {
+        surfaceAccent = AppColors.danger;
+        targetBanner = 'অতিরিক্ত +${_activeCount - _targetCount!} পিস! (টার্গেট: $_targetCount)';
+      } else {
+        targetBanner = 'টার্গেট: $_targetCount • বাকি: ${_targetCount! - _activeCount} পিস';
+      }
+    }
 
     return SafeArea(
       child: Column(
         children: [
-          // 1. Top Compact ERP Mode & Voice Bar
+          // 1. Mode + Voice + Volume Key + Target Compact Bar
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
             child: Row(
               children: [
                 Expanded(
@@ -372,148 +499,210 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: AppColors.s1Dark,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(11),
                       border: Border.all(color: AppColors.s2Dark),
                     ),
                     child: Row(
                       children: [
-                        Expanded(
-                          child: _ModeTab(
-                            label: 'ডেলিভারি',
-                            selected: !isInward,
-                            color: AppColors.emerald,
-                            onTap: () => provider.setSessionType('outward'),
+                        if (ctrl.canDoOutward)
+                          Expanded(
+                            child: _ModeTab(
+                              label: 'ডেলিভারি',
+                              selected: !isInward,
+                              color: AppColors.emerald,
+                              onTap: () => provider.setSessionType('outward'),
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: _ModeTab(
-                            label: 'আনলোডিং',
-                            selected: isInward,
-                            color: AppColors.sky,
-                            onTap: () => provider.setSessionType('inward'),
+                        if (ctrl.canDoInward)
+                          Expanded(
+                            child: _ModeTab(
+                              label: 'আনলোডিং',
+                              selected: isInward,
+                              color: AppColors.sky,
+                              onTap: () => provider.setSessionType('inward'),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                InkWell(
+                const SizedBox(width: 6),
+                _TopIconPill(
+                  icon: _audio.isSoundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                  label: _voiceLabel,
+                  active: _audio.isSoundEnabled,
+                  color: AppColors.primary,
                   onTap: _cycleVoiceMode,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: AppColors.s1Dark,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _audio.isSoundEnabled ? AppColors.primary : AppColors.s2Dark,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _voiceIcon,
-                          size: 16,
-                          color: _audio.isSoundEnabled ? AppColors.primary : AppColors.muDark,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          _voiceLabel,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: _audio.isSoundEnabled ? AppColors.primary : AppColors.muDark,
-                          ),
-                        ),
-                      ],
-                    ),
+                ),
+                if (cfg.enableVolumeCounter) ...[
+                  const SizedBox(width: 5),
+                  _TopIconPill(
+                    icon: Icons.phonelink_ring_rounded,
+                    label: 'Vol',
+                    active: _volumeCounterOn,
+                    color: AppColors.amber,
+                    onTap: _toggleVolumeMode,
                   ),
+                ],
+                const SizedBox(width: 5),
+                _TopIconPill(
+                  icon: Icons.track_changes_rounded,
+                  label: _targetCount != null ? '$_targetCount' : 'টার্গেট',
+                  active: _targetCount != null,
+                  color: AppColors.purple,
+                  onTap: _openTargetDialog,
                 ),
               ],
             ),
           ),
 
-          // 2. Selected Part Selector Card (609 Items Instant Search)
+          // 2. Part Selector + Bangla Voice Mic + AI Camera Counter Bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: InkWell(
-              onTap: _openPartPicker,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  color: AppColors.s1Dark,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.45)),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _openPartPicker(),
+                    borderRadius: BorderRadius.circular(13),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(10),
+                        color: AppColors.s1Dark,
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.45)),
                       ),
-                      child: const Icon(Icons.search_rounded, color: AppColors.primary, size: 20),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          Text(
-                            _selectedPart?.nameBn ?? 'পার্টস নির্বাচন করুন (৬০৯+ আইটেম)',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                          const Icon(Icons.search_rounded, color: AppColors.primary, size: 19),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _selectedPart?.nameBn ?? 'পার্টস নির্বাচন করুন',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  '${_selectedPart?.rootGroup ?? ''} • ${_selectedPart?.defaultUnit ?? 'পিস'} (কাস্টম/সার্চ)',
+                                  style: const TextStyle(color: AppColors.muDark, fontSize: 10.5),
+                                ),
+                              ],
                             ),
                           ),
-                          Text(
-                            _selectedPart != null
-                                ? '${_selectedPart!.rootGroup} • একক: ${_selectedPart!.defaultUnit} (পরিবর্তন করতে ট্যাপ করুন)'
-                                : 'ট্যাপ করে আইটেম খুঁজুন',
-                            style: const TextStyle(color: AppColors.muDark, fontSize: 11),
-                          ),
+                          const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary, size: 19),
                         ],
                       ),
                     ),
-                    const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
-                  ],
+                  ),
                 ),
-              ),
+                if (cfg.enableVoiceSearch) ...[
+                  const SizedBox(width: 6),
+                  InkWell(
+                    onTap: () => _openPartPicker(voiceStart: true),
+                    borderRadius: BorderRadius.circular(13),
+                    child: Container(
+                      width: 46,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: AppColors.primary),
+                      ),
+                      child: const Icon(Icons.mic_rounded, color: AppColors.primary, size: 22),
+                    ),
+                  ),
+                ],
+                if (cfg.enableAiCamera) ...[
+                  const SizedBox(width: 6),
+                  InkWell(
+                    onTap: _openAiCameraCounter,
+                    borderRadius: BorderRadius.circular(13),
+                    child: Container(
+                      width: 48,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: AppColors.purple.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: AppColors.purple),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.center_focus_strong_rounded, color: AppColors.purple, size: 20),
+                          Text('AI', style: TextStyle(color: AppColors.purple, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
 
-          const SizedBox(height: 10),
+          // Target Progress Banner (if set)
+          if (targetBanner != null)
+            Container(
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: surfaceAccent.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: surfaceAccent),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    targetBanner,
+                    style: TextStyle(color: surfaceAccent, fontWeight: FontWeight.w900, fontSize: 12),
+                  ),
+                  SizedBox(
+                    width: 80,
+                    child: LinearProgressIndicator(
+                      value: (_activeCount / (_targetCount ?? 1)).clamp(0.0, 1.0),
+                      color: surfaceAccent,
+                      backgroundColor: AppColors.bgDark,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          const SizedBox(height: 8),
 
           // 3. Giant 1-Hand Tactile Voice Tap Surface
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () => _applyDelta(1),
                   borderRadius: BorderRadius.circular(24),
-                  splashColor: modeColor.withValues(alpha: 0.28),
-                  highlightColor: modeColor.withValues(alpha: 0.12),
+                  splashColor: surfaceAccent.withValues(alpha: 0.28),
+                  highlightColor: surfaceAccent.withValues(alpha: 0.12),
                   child: Ink(
                     width: double.infinity,
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
                         colors: [
-                          modeColor.withValues(alpha: 0.18),
+                          surfaceAccent.withValues(alpha: 0.2),
                           AppColors.s1Dark,
                         ],
                         radius: 0.95,
                       ),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: modeColor.withValues(alpha: 0.55),
+                        color: surfaceAccent.withValues(alpha: 0.6),
                         width: 1.8,
                       ),
                     ),
@@ -521,9 +710,11 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          isInward ? 'আনলোডিং গণনা (+১)' : 'ডেলিভারি গণনা (+১)',
+                          _volumeCounterOn
+                              ? 'ভলিউম বাটন / ট্যাপ কাউন্টার (+১)'
+                              : (isInward ? 'আনলোডিং গণনা (+১)' : 'ডেলিভারি গণনা (+১)'),
                           style: TextStyle(
-                            color: modeColor,
+                            color: surfaceAccent,
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
@@ -533,17 +724,17 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
                           '$_activeCount',
                           style: GoogleFonts.inter(
                             color: Colors.white,
-                            fontSize: 84,
+                            fontSize: 82,
                             fontWeight: FontWeight.w900,
                             height: 1.0,
                           ),
                         ),
                         const SizedBox(height: 10),
-                        TallyMarkWidget(count: _activeCount, color: modeColor),
-                        const SizedBox(height: 10),
+                        TallyMarkWidget(count: _activeCount, color: surfaceAccent),
+                        const SizedBox(height: 8),
                         const Text(
-                          'স্ক্রিনে যেকোনো জায়গায় ট্যাপ করুন',
-                          style: TextStyle(color: AppColors.muDark, fontSize: 11.5),
+                          'স্ক্রিনে ট্যাপ করুন • স্ক্রিন সবসময় চালু থাকবে',
+                          style: TextStyle(color: AppColors.muDark, fontSize: 11),
                         ),
                       ],
                     ),
@@ -553,11 +744,11 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
             ),
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // 4. Quick Controls Bar (+5, +10, Undo, Redo, Add to Cart)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
                 _MiniStepBtn(label: 'Undo', icon: Icons.undo_rounded, color: AppColors.danger, onTap: _undo),
@@ -593,7 +784,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
 
           // 5. Live Cart & Finalize Bar
           Container(
-            margin: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: AppColors.s1Dark,
@@ -614,11 +805,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
                           children: [
                             Text(
                               'কার্টে ${provider.cartItems.length} টি আইটেম',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13,
-                              ),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
                             ),
                             Text(
                               'মোট ${provider.cartTotalPcs} পিস (দেখতে ট্যাপ করুন)',
@@ -639,10 +826,7 @@ class _MainCounterScreenState extends State<MainCounterScreen> {
                   ),
                   onPressed: _openFinalizeChallan,
                   icon: const Icon(Icons.receipt_long_rounded, size: 17),
-                  label: const Text(
-                    'চালান তৈরি',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
-                  ),
+                  label: const Text('চালান তৈরি', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
                 ),
               ],
             ),
@@ -670,12 +854,12 @@ class _ModeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
           color: selected ? color : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(8),
         ),
         alignment: Alignment.center,
         child: Text(
@@ -683,8 +867,55 @@ class _ModeTab extends StatelessWidget {
           style: TextStyle(
             color: selected ? AppColors.textOnAccent : AppColors.muDark,
             fontWeight: FontWeight.w900,
-            fontSize: 12.5,
+            fontSize: 12,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopIconPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _TopIconPill({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? color.withValues(alpha: 0.18) : AppColors.s1Dark,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: active ? color : AppColors.s2Dark),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: active ? color : AppColors.muDark),
+            const SizedBox(width: 3),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: active ? color : AppColors.muDark,
+              ),
+            ),
+          ],
         ),
       ),
     );

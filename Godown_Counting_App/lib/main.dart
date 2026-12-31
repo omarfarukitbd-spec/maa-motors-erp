@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'providers/counting_provider.dart';
 import 'screens/erp_shell_screen.dart';
+import 'screens/staff_pin_lock_screen.dart';
+import 'services/app_control_service.dart';
 import 'services/customer_directory_service.dart';
 import 'services/firebase_sync_service.dart';
 import 'services/parts_catalog_service.dart';
@@ -14,6 +16,7 @@ void main() async {
   await PartsCatalogService().init();
   CustomerDirectoryService().init();
   FirebaseSyncService().init();
+  await AppControlService().init();
   runApp(const MaaMotorsGodownApp());
 }
 
@@ -26,6 +29,7 @@ class MaaMotorsGodownApp extends StatelessWidget {
 
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: AppControlService()),
         ChangeNotifierProvider(
           create: (_) => CountingProvider()..initialize(),
         ),
@@ -84,7 +88,14 @@ class MaaMotorsGodownApp extends StatelessWidget {
             ),
           ),
         ),
-        home: const ErpShellScreen(),
+        home: Consumer<AppControlService>(
+          builder: (_, ctrl, __) {
+            if (ctrl.isDeviceBlocked || ctrl.config.maintenanceMode || ctrl.needsPinLogin) {
+              return const StaffPinLockScreen();
+            }
+            return const ErpShellScreen();
+          },
+        ),
       ),
     );
   }

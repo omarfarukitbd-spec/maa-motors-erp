@@ -46,8 +46,10 @@ jobs:
           rm -f pubspec.backup.yaml
           cp google-services.json android/app/google-services.json || true
           cp -r assets/launcher_icons/* android/app/src/main/res/ || true
+          mkdir -p android/app/src/main/kotlin/com/maamotors/godown_counting_app
+          cp android_overrides/MainActivity.kt android/app/src/main/kotlin/com/maamotors/godown_counting_app/MainActivity.kt
           sed -i 's/android:label="[^"]*"/android:label="মা মোটরস গোডাউন"/' android/app/src/main/AndroidManifest.xml
-          sed -i '/<application/i \    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>' android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>' android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
 
@@ -67,6 +69,28 @@ jobs:
           name: Parts-Challan-APK
           path: release-output/Parts-Challan.apk
           retention-days: 30
+
+      - name: Create or Update v2.1.0 MAA MOTORS ERP Advanced Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: v2.1.0-godown
+          name: "M/S. MAA-MOTOR'S Godown Challan ERP (v2.1.0)"
+          body: |
+            ## 📱 মেসার্স মা মোটরস • গোডাউন কাউন্টিং ও AI ভিশন চালান অ্যাপ (v2.1.0)
+
+            ### 🚀 v2.1.0 নতুন অ্যাডভান্সড ফিচারসমূহ:
+            * 🎛️ **Web ERP সেন্ট্রাল অ্যাপ কন্ট্রোল:** স্টাফ PIN, রিমোট ডিভাইস লক (Kill Switch), ফিচার ফ্ল্যাগ, OTA পার্টস পুশ ও অটো-আপডেট নোটিশ।
+            * 📸 **AI ক্যামেরা নাম্বারিং কাউন্টার:** ছবি তুললেই প্রতিটি পার্টসের ওপর উজ্জ্বল `#1, #2, #3...` নাম্বার উঠে যাবে + ১-ট্যাপ জিরো-এরর জুম এডিটর।
+            * ✍️ **সবসময় দৃশ্যমান কাস্টম আইটেম নাম:** যেকোনো বাংলা/ইংরেজি কাস্টম পার্টস ও একক লিখেই গণনা ও সেভ।
+            * 🔊 **ভলিউম বাটন কাউন্টার + স্ক্রিন-অন লক:** Volume Up (+1), Volume Down (Undo) এবং স্ক্রিন সবসময় চালু থাকবে।
+            * 🎯 **কন্টেইনার টার্গেট ম্যাচিং:** টার্গেট পূর্ণ হলে সবুজ চাইম, বেশি হলে লাল ওয়ার্নিং।
+            * 🎙️ **হ্যান্ডস-ফ্রি বাংলা ভয়েস পার্টস সার্চ:** মুখে বললেই ৬০৯+ ক্যাটালগ থেকে পার্টস সিলেক্ট।
+          files: |
+            release-output/Maa-Motors-Godown-App.apk
+            release-output/Parts-Challan.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create or Update v2.0.0 MAA MOTORS ERP Exclusive Release
         uses: softprops/action-gh-release@v2

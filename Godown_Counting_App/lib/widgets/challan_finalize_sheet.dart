@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/counting_provider.dart';
+import '../services/app_control_service.dart';
 import '../services/customer_directory_service.dart';
 import '../utils/app_colors.dart';
 
@@ -21,7 +22,7 @@ class _ChallanFinalizeSheetState extends State<ChallanFinalizeSheet> {
   final _driverCtrl = TextEditingController();
   final _driverPhoneCtrl = TextEditingController();
   final _sealCtrl = TextEditingController();
-  final _staffCtrl = TextEditingController(text: 'গোডাউন ইনচার্জ');
+  final _staffCtrl = TextEditingController(text: AppControlService().activeStaffName);
 
   List<CustomerEntry> _suggestions = [];
   bool _isSaving = false;
