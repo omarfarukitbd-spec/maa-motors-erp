@@ -70,6 +70,27 @@ jobs:
           path: release-output/Parts-Challan.apk
           retention-days: 30
 
+      - name: Create or Update v2.2.0 MAA MOTORS ERP Offline CV Pro Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: v2.2.0-godown
+          name: "M/S. MAA-MOTOR'S Godown Challan ERP (v2.2.0 — Offline CV Pro)"
+          body: |
+            ## 📱 মেসার্স মা মোটরস • গোডাউন অফলাইন কম্পিউটার ভিশন ও চালান অ্যাপ (v2.2.0)
+
+            ### 🚀 v2.2.0 অফলাইন কম্পিউটার ভিশন (০ টাকা খরচ, ইন্টারনেট ছাড়াই):
+            * 🎯 **অফলাইন গোল পার্টস ডিটেক্টর (Sobel-Hough Circle CV):** হাবস, কার্টিজ, ব্রেক ডিস্ক ও বিয়ারিং-এ স্বয়ংক্রিয় `#1, #2, #3...` নাম্বারিং।
+            * 📦 **অফলাইন বক্স ও সাধারণ পার্টস ডিটেক্টর (Adaptive Blob CV):** কার্টন, ইঞ্জিন ও শকএবজর্ভার অটো কাউন্ট।
+            * 🎚️ **রিয়েল-টাইম Sensitivity ও Size স্লাইডার:** ছবি না তুলেই মুহূর্তে ডিটেকশন টিউন।
+            * 📚 **স্ট্যাক/স্তর মাল্টিপ্লায়ার (×1..×5):** ২০ পিস × ৩ স্তর = ৬০ পিস অটো হিসাব।
+            * 🎨 **মাল্টি-কালার পিন + অন্ধকার গোডাউনে কন্ট্রাস্ট বুস্ট + নাম্বার্ড ফটো প্রুফ PDF শেয়ার।**
+          files: |
+            release-output/Maa-Motors-Godown-App.apk
+            release-output/Parts-Challan.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Create or Update v2.1.0 MAA MOTORS ERP Advanced Release
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'

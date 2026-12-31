@@ -111,7 +111,7 @@ class AppControlService with ChangeNotifier {
   factory AppControlService() => _instance;
   AppControlService._internal();
 
-  static const String currentAppVersion = '2.1.0';
+  static const String currentAppVersion = '2.2.0';
   static const String _kConfigCacheKey = 'maa_godown_ctrl_cfg_v21';
   static const String _kDeviceIdKey = 'maa_godown_device_id_v21';
   static const String _kDeviceBlockedKey = 'maa_godown_device_blocked_v21';

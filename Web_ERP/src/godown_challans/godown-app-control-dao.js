@@ -8,8 +8,8 @@ const DEFAULT_APP_CONFIG = {
     enableVoiceSearch: true,
     enableCustomItems: true,
     enableVolumeCounter: true,
-    latestVersion: '2.1.0',
-    apkDownloadUrl: 'https://github.com/omarfarukitbd-spec/maa-motors-erp/releases/download/v2.1.0-godown/Maa-Motors-Godown-App.apk',
+    latestVersion: '2.2.0',
+    apkDownloadUrl: 'https://github.com/omarfarukitbd-spec/maa-motors-erp/releases/download/v2.2.0-godown/Maa-Motors-Godown-App.apk',
     geminiApiKey: '',
     staffList: [
         { id: 'staff-1', name: 'গোডাউন ইনচার্জ', pin: '1234', role: 'all', active: true }

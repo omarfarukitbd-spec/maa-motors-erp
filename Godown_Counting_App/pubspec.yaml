@@ -1,7 +1,7 @@
 name: godown_counting_app
 description: "M/S. MAA-MOTOR'S ERP — Exclusive Godown Voice Counting, AI Vision & Challan App v2.1"
 publish_to: 'none'
-version: 2.1.0+7
+version: 2.2.0+8
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -22,6 +22,7 @@ dependencies:
   wakelock_plus: ^1.2.8
   speech_to_text: ^7.0.0
   image_picker: ^1.1.2
+  image: ^4.5.4
   url_launcher: ^6.3.1
 
 dev_dependencies:
