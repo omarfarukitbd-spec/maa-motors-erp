@@ -63,6 +63,27 @@ jobs:
           path: release-output/Parts-Challan.apk
           retention-days: 30
 
+      - name: Create or Update v2.0.0 MAA MOTORS ERP Exclusive Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: v2.0.0-godown
+          name: "M/S. MAA-MOTOR'S Godown Challan ERP (v2.0.0)"
+          body: |
+            ## 📱 মেসার্স মা মোটরস • গোডাউন ভয়েস কাউন্টিং ও চালান অ্যাপ (v2.0.0)
+
+            ### 🚀 v2.0.0 এক্সক্লুসিভ রিবিল্ড ফিচারসমূহ:
+            * 🎨 **১০০% MAA MOTORS ERP ডিজাইন:** নতুন ডার্ক নেভি (`#020617` / `#0F172A`) ও `Anek Bangla + Inter` টাইপোগ্রাফি।
+            * 🔊 **১,০০০+ স্টুডিও ভয়েস ইঞ্জিন অক্ষত:** ইংরেজি ১-১০০০, বাংলা ভয়েস, Undo/Redo ও সাকসেস চাইম।
+            * 📦 **৬০৯+ অটো পার্টস ক্যাটালগ:** ইনস্ট্যান্ট সার্চ, ক্যাটাগরি চিপ ও কাস্টম পার্টস এন্ট্রি।
+            * 📄 **হুবহু ERP ডিজাইনে A4 চালান PDF:** অফিশিয়াল Mother Print Header, লোগো ও ৩-সিল স্বাক্ষর ফুটার।
+            * ☁️ **ERP লাইভ কাস্টমার ও ক্লাউড সিঙ্ক:** `maa-motors-erp` Firestore-এর সাথে অফলাইন-ফার্স্ট সিঙ্ক।
+          files: |
+            release-output/Maa-Motors-Godown-App.apk
+            release-output/Parts-Challan.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Update v1.0.0 Release with Latest APK
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'

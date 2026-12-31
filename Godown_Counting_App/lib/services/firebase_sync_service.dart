@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../models/tenant_model.dart';
 import '../models/challan_model.dart';
 import '../firebase_options.dart';
 
-/// Direct Firebase Cloud Sync Service for MAA MOTORS ERP.
-/// Pushes godown challans and warehouse movement records directly into
-/// Firestore collection: `godown_challans` in project `maa-motors-erp`.
+/// Direct Firebase Cloud Sync Service for M/S. MAA-MOTOR'S ERP (Exclusive v2.0).
+/// 1. Pushes completed godown challans directly into `godown_challans` in `maa-motors-erp`.
+/// 2. Pulls real ERP customers (`customers`) for offline-first autocomplete.
+/// 3. Maintains an automatic offline retry queue for patchy warehouse connectivity.
 class FirebaseSyncService {
   static final FirebaseSyncService _instance = FirebaseSyncService._internal();
   factory FirebaseSyncService() => _instance;
@@ -16,8 +16,8 @@ class FirebaseSyncService {
 
   static const String _kCloudProjectName = DefaultFirebaseOptions.projectId;
   static const String _kApiKey = DefaultFirebaseOptions.apiKey;
-  static const String _kLastSyncTimestampKey = 'godown_cloud_last_sync_timestamp';
-  static const String _kPendingSyncQueueKey = 'godown_cloud_pending_sync_queue';
+  static const String _kLastSyncTimestampKey = 'maa_godown_last_sync_v2';
+  static const String _kPendingSyncQueueKey = 'maa_godown_pending_queue_v2';
 
   bool _isOnline = false;
   DateTime? _lastSyncTime;
@@ -28,7 +28,6 @@ class FirebaseSyncService {
   int get pendingCount => _pendingCount;
   String get cloudProjectName => _kCloudProjectName;
 
-  /// Initialize cloud service and check pending sync queue
   Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -39,22 +38,16 @@ class FirebaseSyncService {
       final queue = prefs.getStringList(_kPendingSyncQueueKey) ?? [];
       _pendingCount = queue.length;
 
-      // Attempt background flush
       if (queue.isNotEmpty) {
-        syncPendingQueue();
+        await syncPendingQueue();
       }
       _isOnline = true;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('FirebaseSyncService init warning: $e');
       _isOnline = false;
     }
   }
 
-  /// Compatibility method for tenant sync
-  Future<bool> syncTenantToCloud(Tenant tenant) async {
-    return true;
-  }
-
-  /// Convert standard Dart map to Firestore REST API fields format
   static Map<String, dynamic> _toFirestoreFields(Map<String, dynamic> data) {
     final Map<String, dynamic> fields = {};
     data.forEach((key, value) {
@@ -75,7 +68,7 @@ class FirebaseSyncService {
     if (value is DateTime) return {'timestampValue': value.toUtc().toIso8601String()};
     if (value is List) {
       final List<dynamic> listValues = [];
-      for (var item in value) {
+      for (final item in value) {
         final conv = _toFirestoreValue(item);
         if (conv != null) listValues.add(conv);
       }
@@ -92,10 +85,11 @@ class FirebaseSyncService {
     return {'stringValue': value.toString()};
   }
 
-  /// Sync Completed Challan to Maa Motors ERP Firestore
-  Future<bool> backupChallanToCloud(ChallanDocument challan, {Tenant? tenant}) async {
+  /// Sync Completed Challan to M/S. MAA-MOTOR'S ERP Firestore
+  Future<bool> backupChallanToCloud(ChallanDocument challan) async {
     final rawJson = challan.toJson();
-    rawJson['tenant_id'] = tenant?.id ?? 'MM-2026-01';
+    rawJson['tenant_id'] = 'MAA-MOTORS-ERP';
+    rawJson['app_version'] = '2.0.0';
     rawJson['synced_at'] = DateTime.now().toIso8601String();
     rawJson['erp_project'] = _kCloudProjectName;
 
@@ -111,7 +105,7 @@ class FirebaseSyncService {
       request.write(payload);
 
       final response = await request.close();
-      final responseBody = await response.transform(utf8.decoder).join();
+      await response.transform(utf8.decoder).join();
       client.close();
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -119,78 +113,131 @@ class FirebaseSyncService {
         _lastSyncTime = DateTime.now();
         await prefs.setString(_kLastSyncTimestampKey, _lastSyncTime!.toIso8601String());
         _isOnline = true;
-        debugPrint('Maa Motors ERP Cloud Sync Success: $documentId');
         return true;
       } else {
-        debugPrint('Firestore sync non-200 (${response.statusCode}): $responseBody');
-        _queueForOfflineSync(documentId, payload);
+        await _enqueuePendingChallan(rawJson);
         return false;
       }
     } catch (e) {
-      debugPrint('Firestore sync offline fallback: $e');
-      _queueForOfflineSync(documentId, jsonEncode(_toFirestoreFields(rawJson)));
+      debugPrint('Challan cloud sync offline/error: $e');
       _isOnline = false;
+      await _enqueuePendingChallan(rawJson);
       return false;
     }
   }
 
-  Future<void> _queueForOfflineSync(String id, String payload) async {
+  Future<void> _enqueuePendingChallan(Map<String, dynamic> rawJson) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final queue = prefs.getStringList(_kPendingSyncQueueKey) ?? [];
-      final item = jsonEncode({'id': id, 'payload': payload});
-      if (!queue.contains(item)) {
-        queue.add(item);
-        await prefs.setStringList(_kPendingSyncQueueKey, queue);
-        _pendingCount = queue.length;
-      }
-    } catch (_) {}
+      final docId = (rawJson['id'] ?? '').toString();
+      queue.removeWhere((item) {
+        try {
+          final parsed = jsonDecode(item) as Map<String, dynamic>;
+          return parsed['id'] == docId;
+        } catch (_) {
+          return false;
+        }
+      });
+      queue.add(jsonEncode(rawJson));
+      await prefs.setStringList(_kPendingSyncQueueKey, queue);
+      _pendingCount = queue.length;
+    } catch (e) {
+      debugPrint('Pending queue write error: $e');
+    }
   }
 
-  /// Sync pending offline queue
   Future<int> syncPendingQueue() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final queue = prefs.getStringList(_kPendingSyncQueueKey) ?? [];
-      if (queue.isEmpty) return 0;
-
-      int successCount = 0;
-      final remaining = <String>[];
-
-      for (var entry in queue) {
-        try {
-          final decoded = jsonDecode(entry);
-          final id = decoded['id'];
-          final payload = decoded['payload'];
-
-          final url =
-              'https://firestore.googleapis.com/v1/projects/$_kCloudProjectName/databases/(default)/documents/godown_challans/$id?key=$_kApiKey';
-          final client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-          final request = await client.patchUrl(Uri.parse(url));
-          request.headers.contentType = ContentType.json;
-          request.write(payload);
-          final response = await request.close();
-          client.close();
-
-          if (response.statusCode >= 200 && response.statusCode < 300) {
-            successCount++;
-          } else {
-            remaining.add(entry);
-          }
-        } catch (_) {
-          remaining.add(entry);
-        }
-      }
-
-      await prefs.setStringList(_kPendingSyncQueueKey, remaining);
-      _pendingCount = remaining.length;
-      if (successCount > 0) {
-        _lastSyncTime = DateTime.now();
-        await prefs.setString(_kLastSyncTimestampKey, _lastSyncTime!.toIso8601String());
-      }
-      return successCount;
-    } catch (_) {
+    final prefs = await SharedPreferences.getInstance();
+    final queue = prefs.getStringList(_kPendingSyncQueueKey) ?? [];
+    if (queue.isEmpty) {
+      _pendingCount = 0;
       return 0;
     }
+
+    int synced = 0;
+    final remaining = <String>[];
+
+    for (final rawStr in queue) {
+      try {
+        final rawJson = jsonDecode(rawStr) as Map<String, dynamic>;
+        final docId = (rawJson['id'] ?? DateTime.now().millisecondsSinceEpoch.toString())
+            .toString()
+            .replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+        final url =
+            'https://firestore.googleapis.com/v1/projects/$_kCloudProjectName/databases/(default)/documents/godown_challans/$docId?key=$_kApiKey';
+
+        final payload = jsonEncode(_toFirestoreFields(rawJson));
+        final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+        final request = await client.patchUrl(Uri.parse(url));
+        request.headers.contentType = ContentType.json;
+        request.write(payload);
+
+        final response = await request.close();
+        await response.transform(utf8.decoder).join();
+        client.close();
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          synced++;
+        } else {
+          remaining.add(rawStr);
+        }
+      } catch (e) {
+        debugPrint('Pending queue retry error: $e');
+        remaining.add(rawStr);
+      }
+    }
+
+    await prefs.setStringList(_kPendingSyncQueueKey, remaining);
+    _pendingCount = remaining.length;
+    if (synced > 0) {
+      _lastSyncTime = DateTime.now();
+      await prefs.setString(_kLastSyncTimestampKey, _lastSyncTime!.toIso8601String());
+      _isOnline = true;
+    }
+    return synced;
+  }
+
+  /// Fetch real customers from `maa-motors-erp` Firestore `customers` collection
+  Future<List<Map<String, String>>> fetchErpCustomers() async {
+    final url =
+        'https://firestore.googleapis.com/v1/projects/$_kCloudProjectName/databases/(default)/documents/customers?pageSize=250&key=$_kApiKey';
+    try {
+      final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      final body = await response.transform(utf8.decoder).join();
+      client.close();
+
+      if (response.statusCode < 200 || response.statusCode >= 300) return [];
+      final decoded = jsonDecode(body) as Map<String, dynamic>;
+      final docs = decoded['documents'] as List<dynamic>? ?? [];
+
+      final results = <Map<String, String>>[];
+      for (final d in docs) {
+        final fields = (d as Map<String, dynamic>)['fields'] as Map<String, dynamic>? ?? {};
+        final name = _readStr(fields, 'name').trim();
+        if (name.isEmpty) continue;
+        results.add({
+          'name': name,
+          'phone': _readStr(fields, 'phone').trim(),
+          'address': _readStr(fields, 'address').trim(),
+          'accountNo': _readStr(fields, 'accountNo').trim(),
+        });
+      }
+      _isOnline = true;
+      return results;
+    } catch (e) {
+      debugPrint('fetchErpCustomers offline/error: $e');
+      return [];
+    }
+  }
+
+  static String _readStr(Map<String, dynamic> fields, String key) {
+    final val = fields[key];
+    if (val is Map<String, dynamic>) {
+      return (val['stringValue'] ?? val['integerValue'] ?? '').toString();
+    }
+    return '';
   }
 }

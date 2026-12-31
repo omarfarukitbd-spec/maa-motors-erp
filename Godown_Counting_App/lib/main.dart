@@ -1,69 +1,98 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'providers/auth_provider.dart';
 import 'providers/counting_provider.dart';
-import 'providers/theme_provider.dart';
-import 'screens/home_dashboard_screen.dart';
+import 'screens/erp_shell_screen.dart';
+import 'services/customer_directory_service.dart';
+import 'services/firebase_sync_service.dart';
 import 'services/parts_catalog_service.dart';
 import 'utils/app_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  PartsCatalogService().init();
-  runApp(const GodownCountingApp());
+  await PartsCatalogService().init();
+  CustomerDirectoryService().init();
+  FirebaseSyncService().init();
+  runApp(const MaaMotorsGodownApp());
 }
 
-class GodownCountingApp extends StatelessWidget {
-  const GodownCountingApp({super.key});
+class MaaMotorsGodownApp extends StatelessWidget {
+  const MaaMotorsGodownApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final baseText = GoogleFonts.anekBanglaTextTheme(ThemeData.dark().textTheme);
+
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => ThemeProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider()..init(),
-        ),
         ChangeNotifierProvider(
           create: (_) => CountingProvider()..initialize(),
         ),
       ],
-      child: Consumer<ThemeProvider>(
-        builder: (context, themeProvider, _) {
-          return MaterialApp(
-            title: 'মেসার্স মা মোটরস • গোডাউন চালান',
-            debugShowCheckedModeBanner: false,
-            themeMode: themeProvider.themeMode,
-            theme: ThemeData(
-              useMaterial3: true,
-              brightness: Brightness.light,
-              fontFamily: 'Hind Siliguri',
-              textTheme: GoogleFonts.hindSiliguriTextTheme(ThemeData.light().textTheme),
-              colorScheme: const ColorScheme.light(
-                primary: AppColors.load,
-                secondary: AppColors.unl,
-                surface: AppColors.s1Light,
-              ),
-              scaffoldBackgroundColor: AppColors.bgLight,
+      child: MaterialApp(
+        title: "M/S. MAA-MOTOR'S • গোডাউন চালান ERP",
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('bn', 'BD'),
+        supportedLocales: const [
+          Locale('bn', 'BD'),
+          Locale('en', 'US'),
+        ],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        themeMode: ThemeMode.dark,
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: AppColors.bgDark,
+          textTheme: baseText.apply(
+            bodyColor: AppColors.txDark,
+            displayColor: AppColors.txDark,
+          ),
+          colorScheme: const ColorScheme.dark(
+            primary: AppColors.primary,
+            secondary: AppColors.emerald,
+            surface: AppColors.s1Dark,
+            error: AppColors.danger,
+          ),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: AppColors.s1Dark,
+            foregroundColor: AppColors.txDark,
+            elevation: 0,
+            centerTitle: false,
+          ),
+          cardTheme: CardThemeData(
+            color: AppColors.s1Dark,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.s2Dark, width: 1),
             ),
-            darkTheme: ThemeData(
-              useMaterial3: true,
-              brightness: Brightness.dark,
-              fontFamily: 'Hind Siliguri',
-              textTheme: GoogleFonts.hindSiliguriTextTheme(ThemeData.dark().textTheme),
-              colorScheme: const ColorScheme.dark(
-                primary: AppColors.load,
-                secondary: AppColors.unl,
-                surface: AppColors.s1Dark,
-              ),
-              scaffoldBackgroundColor: AppColors.bgDark,
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: AppColors.bgDark,
+            hintStyle: const TextStyle(color: AppColors.muDark, fontSize: 13),
+            labelStyle: const TextStyle(color: AppColors.muDark, fontSize: 13),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.lineDark),
             ),
-            home: const HomeDashboardScreen(),
-          );
-        },
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.s2Dark),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+            ),
+          ),
+        ),
+        home: const ErpShellScreen(),
       ),
     );
   }

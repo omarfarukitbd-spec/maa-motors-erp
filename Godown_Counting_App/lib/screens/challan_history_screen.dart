@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import '../models/challan_model.dart';
 import '../providers/counting_provider.dart';
 import '../utils/app_colors.dart';
 import '../utils/bangla_tools.dart';
-import '../widgets/godown_top_bar.dart';
-import '../services/audio_engine_service.dart';
-import '../services/whatsapp_memo_service.dart';
 import 'challan_view_screen.dart';
 
+/// M/S. MAA-MOTOR'S ERP v2.0 — Challan History Book
 class ChallanHistoryScreen extends StatefulWidget {
   const ChallanHistoryScreen({super.key});
 
@@ -17,11 +15,8 @@ class ChallanHistoryScreen extends StatefulWidget {
 }
 
 class _ChallanHistoryScreenState extends State<ChallanHistoryScreen> {
-  final AudioEngineService _audio = AudioEngineService();
   final TextEditingController _searchCtrl = TextEditingController();
-
-  String _activeFilter = 'all'; // 'all' | 'inward' | 'outward' | 'today'
-  String _searchQuery = '';
+  String _filterType = 'all'; // 'all' | 'outward' | 'inward'
 
   @override
   void dispose() {
@@ -29,384 +24,254 @@ class _ChallanHistoryScreenState extends State<ChallanHistoryScreen> {
     super.dispose();
   }
 
-  bool _isToday(DateTime d) {
-    final now = DateTime.now();
-    return d.year == now.year && d.month == now.month && d.day == now.day;
-  }
-
-  List<ChallanDocument> _filterChallans(List<ChallanDocument> all) {
-    List<ChallanDocument> filtered = all;
-
-    if (_activeFilter == 'inward') {
-      filtered = filtered.where((c) => c.sessionType == 'inward').toList();
-    } else if (_activeFilter == 'outward') {
-      filtered = filtered.where((c) => c.sessionType == 'outward').toList();
-    } else if (_activeFilter == 'today') {
-      filtered = filtered.where((c) => _isToday(c.date)).toList();
-    }
-
-    if (_searchQuery.trim().isNotEmpty) {
-      final q = _searchQuery.trim().toLowerCase();
-      filtered = filtered.where((c) {
-        final challanNo = c.displayChallanNo.toLowerCase();
-        final party = (c.customerName.isNotEmpty ? c.customerName : c.productOwner).toLowerCase();
-        final vehicle = c.vehicleNo.toLowerCase();
-        final driver = c.driverName.toLowerCase();
-        final staff = c.countedByUserName.toLowerCase();
-        final phone = c.customerPhone.toLowerCase();
-        return challanNo.contains(q) ||
-            party.contains(q) ||
-            vehicle.contains(q) ||
-            driver.contains(q) ||
-            staff.contains(q) ||
-            phone.contains(q);
-      }).toList();
-    }
-
-    return filtered;
-  }
-
-  String _formatChallanDate(DateTime d) {
-    final months = [
-      'জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-      'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'
-    ];
-    final dayStr = BanglaTools.toBanglaDigits(d.day);
-    final monthStr = months[d.month - 1];
-    final yearStr = BanglaTools.toBanglaDigits(d.year);
-    final hour = d.hour > 12 ? d.hour - 12 : (d.hour == 0 ? 12 : d.hour);
-    final ampm = d.hour >= 12 ? 'বিকাল' : 'সকাল';
-    final minuteStr = BanglaTools.toBanglaDigits(d.minute.toString().padLeft(2, '0'));
-    return '$dayStr $monthStr $yearStr · $ampm ${BanglaTools.toBanglaDigits(hour)}:$minuteStr';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final counting = context.watch<CountingProvider>();
-    final allHistory = counting.sessionHistory;
-    final filteredHistory = _filterChallans(allHistory);
+    final provider = context.watch<CountingProvider>();
+    final query = _searchCtrl.text.trim().toLowerCase();
 
-    final inwardCount = allHistory.where((c) => c.sessionType == 'inward').length;
-    final outwardCount = allHistory.where((c) => c.sessionType == 'outward').length;
-    final todayCount = allHistory.where((c) => _isToday(c.date)).length;
+    final filtered = provider.sessionHistory.where((c) {
+      if (_filterType != 'all' && c.sessionType != _filterType) return false;
+      if (query.isEmpty) return true;
+      return c.challanNo.toLowerCase().contains(query) ||
+          c.customerName.toLowerCase().contains(query) ||
+          c.vehicleNo.toLowerCase().contains(query) ||
+          c.driverName.toLowerCase().contains(query);
+    }).toList();
 
-    final totalPcsFiltered = filteredHistory.fold<int>(0, (sum, c) => sum + c.totalPcs);
-
-    return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      appBar: GodownTopBar(
-        title: 'চালান ইতিহাস ও সার্চ',
-        audioEngine: _audio,
-        onSoundToggled: () => setState(() {}),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Search Bar
-              Container(
-                height: 46,
-                decoration: BoxDecoration(
-                  color: AppColors.s2Dark,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.lineDark),
+    return SafeArea(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'চালান রেজিস্টার বুক',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      'মেসার্স মা মোটরস • গোডাউন-১',
+                      style: TextStyle(color: AppColors.primary, fontSize: 11.5, fontWeight: FontWeight.w700),
+                    ),
+                  ],
                 ),
-                child: TextField(
-                  controller: _searchCtrl,
-                  style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                  decoration: InputDecoration(
-                    hintText: 'চালান নং, কাস্টমার, গাড়ির নং বা ড্রাইভার...',
-                    hintStyle: const TextStyle(color: AppColors.muDark, fontSize: 12.5),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.muDark, size: 18),
-                    suffixIcon: _searchCtrl.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear, color: AppColors.muDark, size: 16),
-                            onPressed: () {
-                              _searchCtrl.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.s1Dark,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.s2Dark),
                   ),
-                  onChanged: (v) => setState(() => _searchQuery = v),
+                  child: Text(
+                    'মোট ${filtered.length} টি',
+                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 12),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
+              ],
+            ),
+          ),
 
-              // Filter Tabs
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildFilterChip('all', 'সব (${allHistory.length})', AppColors.load),
-                    const SizedBox(width: 8),
-                    _buildFilterChip('inward', 'খালাস ($inwardCount)', AppColors.unl),
-                    const SizedBox(width: 8),
-                    _buildFilterChip('outward', 'ডেলিভারি ($outwardCount)', const Color(0xFF10B981)),
-                    const SizedBox(width: 8),
-                    _buildFilterChip('today', 'আজকের ($todayCount)', const Color(0xFFFBBF24)),
-                  ],
-                ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              controller: _searchCtrl,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                hintText: 'চালান নং, পার্টি নাম বা গাড়ি নম্বর খুঁজুন...',
+                prefixIcon: Icon(Icons.search_rounded, color: AppColors.primary),
               ),
-              const SizedBox(height: 10),
+            ),
+          ),
 
-              // Summary bar
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF1E293B)),
+          const SizedBox(height: 8),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                _FilterChipBtn(
+                  label: 'সব চালান',
+                  selected: _filterType == 'all',
+                  color: AppColors.primary,
+                  onTap: () => setState(() => _filterType = 'all'),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'প্রদর্শিত চালান: ${BanglaTools.toBanglaDigits(filteredHistory.length)} টি',
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5, fontWeight: FontWeight.bold),
+                const SizedBox(width: 6),
+                _FilterChipBtn(
+                  label: 'ডেলিভারি',
+                  selected: _filterType == 'outward',
+                  color: AppColors.emerald,
+                  onTap: () => setState(() => _filterType = 'outward'),
+                ),
+                const SizedBox(width: 6),
+                _FilterChipBtn(
+                  label: 'আনলোডিং',
+                  selected: _filterType == 'inward',
+                  color: AppColors.sky,
+                  onTap: () => setState(() => _filterType = 'inward'),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          Expanded(
+            child: filtered.isEmpty
+                ? const Center(
+                    child: Text(
+                      'কোনো চালান পাওয়া যায়নি',
+                      style: TextStyle(color: AppColors.muDark, fontSize: 13.5),
                     ),
-                    Text(
-                      'মোট মালামাল: ${BanglaTools.toBanglaDigits(totalPcsFiltered)} পিস',
-                      style: const TextStyle(color: AppColors.load, fontSize: 12, fontWeight: FontWeight.w900),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, idx) {
+                      final c = filtered[idx];
+                      final isInward = c.sessionType == 'inward';
+                      final color = isInward ? AppColors.sky : AppColors.emerald;
+                      final party = c.customerName.isNotEmpty ? c.customerName : c.productOwner;
 
-              // Challans List
-              Expanded(
-                child: filteredHistory.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.receipt_long_outlined, color: AppColors.muDark, size: 44),
-                            const SizedBox(height: 8),
-                            Text(
-                              _searchQuery.isNotEmpty
-                                  ? 'এই সার্চে কোনো চালান মেলেনি'
-                                  : 'এখনো কোনো চালান তৈরি হয়নি',
-                              style: const TextStyle(color: AppColors.muDark, fontSize: 13.5),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.separated(
-                        itemCount: filteredHistory.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, idx) {
-                          final doc = filteredHistory[idx];
-                          final isInward = doc.sessionType == 'inward';
-                          final badgeColor = isInward ? AppColors.unl : AppColors.load;
-                          final badgeText = isInward ? 'আনলোডিং' : 'ডেলিভারি';
-                          final party = doc.customerName.isNotEmpty ? doc.customerName : doc.productOwner;
-
-                          return InkWell(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => ChallanViewScreen(
-                                    mode: isInward ? 'unl' : 'load',
-                                    existingChallan: doc,
-                                  ),
-                                ),
-                              );
-                            },
+                      return InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => ChallanViewScreen(challan: c)),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.s1Dark,
                             borderRadius: BorderRadius.circular(14),
-                            child: Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppColors.s1Dark,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppColors.lineDark),
+                            border: Border.all(color: AppColors.s2Dark),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: color.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Icon(
+                                  isInward ? Icons.download_rounded : Icons.upload_rounded,
+                                  color: color,
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Top Row: Challan No & Badge
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            BanglaTools.toBanglaDigits(doc.displayChallanNo),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w900,
-                                              fontFamily: 'Hind Siliguri',
-                                            ),
-                                          ),
-                                          if (doc.revisionNumber > 0) ...[
-                                            const SizedBox(width: 6),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFFBBF24).withOpacity(0.2),
-                                                borderRadius: BorderRadius.circular(4),
-                                              ),
-                                              child: Text(
-                                                'সংশোধিত ${BanglaTools.toBanglaDigits(doc.revisionNumber)}',
-                                                style: const TextStyle(color: Color(0xFFFBBF24), fontSize: 9.5, fontWeight: FontWeight.bold),
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: badgeColor.withOpacity(0.18),
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(color: badgeColor.withOpacity(0.3)),
-                                        ),
-                                        child: Text(
-                                          badgeText,
-                                          style: TextStyle(
-                                            color: badgeColor,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w800,
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '#${c.challanNo}',
+                                          style: GoogleFonts.inter(
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 13,
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-
-                                  // Date & Party
-                                  Row(
-                                    children: [
-                                      const Icon(Icons.storefront, color: AppColors.muDark, size: 14),
-                                      const SizedBox(width: 4),
-                                      Expanded(
-                                        child: Text(
-                                          party,
-                                          style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 13, fontWeight: FontWeight.bold),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          BanglaTools.formatBanglaDate(c.date),
+                                          style: const TextStyle(color: AppColors.muDark, fontSize: 11),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-
-                                  // Vehicle & Driver
-                                  Row(
-                                    children: [
-                                      const Icon(Icons.local_shipping_outlined, color: AppColors.muDark, size: 14),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        doc.vehicleNo.isNotEmpty ? doc.vehicleNo : 'গাড়ির নং অনির্ধারিত',
-                                        style: const TextStyle(color: Color(0xFF38BDF8), fontSize: 12, fontWeight: FontWeight.w600),
-                                      ),
-                                      if (doc.driverName.isNotEmpty) ...[
-                                        const SizedBox(width: 6),
-                                        Text('(${doc.driverName})', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
                                       ],
-                                      const Spacer(),
-                                      Text(
-                                        '${BanglaTools.toBanglaDigits(doc.totalPcs)} পিস',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w900,
-                                        ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      party,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
                                       ),
-                                    ],
-                                  ),
-                                  const Divider(color: Color(0xFF1E293B), height: 16),
-
-                                  // Bottom Row: Date & Staff & WhatsApp Quick Copy
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
+                                    ),
+                                    if (c.vehicleNo.isNotEmpty && c.vehicleNo != '—')
                                       Text(
-                                        _formatChallanDate(doc.date),
+                                        'গাড়ি: ${c.vehicleNo}',
                                         style: const TextStyle(color: AppColors.muDark, fontSize: 11),
                                       ),
-                                      Row(
-                                        children: [
-                                          InkWell(
-                                            onTap: () {
-                                              _audio.triggerHaptic();
-                                              final memo = WhatsappMemoService.generateTextMemo(doc);
-                                              WhatsappMemoService.copyToClipboard(context, memo);
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFF16A34A).withOpacity(0.18),
-                                                borderRadius: BorderRadius.circular(4),
-                                                border: Border.all(color: const Color(0xFF16A34A).withOpacity(0.4)),
-                                              ),
-                                              child: const Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(Icons.copy, color: Color(0xFF22C55E), size: 11),
-                                                  SizedBox(width: 4),
-                                                  Text(
-                                                    'স্লিপ কপি',
-                                                    style: TextStyle(color: Color(0xFF22C55E), fontSize: 10, fontWeight: FontWeight.bold),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          const Icon(Icons.person_pin, color: AppColors.load, size: 13),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            doc.countedByUserName.isNotEmpty ? doc.countedByUserName : 'মোঃ এমরান',
-                                            style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 11, fontWeight: FontWeight.bold),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Icon(Icons.chevron_right, color: Colors.white38, size: 15),
-                                        ],
-                                      ),
-                                    ],
+                                  ],
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${c.totalPcs} পিস',
+                                    style: GoogleFonts.inter(
+                                      color: color,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 14.5,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${c.items.length} আইটেম',
+                                    style: const TextStyle(color: AppColors.muDark, fontSize: 11),
                                   ),
                                 ],
                               ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
-        ),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildFilterChip(String key, String label, Color accentColor) {
-    final isSelected = _activeFilter == key;
+class _FilterChipBtn extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _FilterChipBtn({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => setState(() => _activeFilter = key),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? accentColor : AppColors.s1Dark,
+          color: selected ? color : AppColors.s1Dark,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? accentColor : AppColors.lineDark,
-            width: 1,
-          ),
+          border: Border.all(color: selected ? color : AppColors.s2Dark),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.black : Colors.white70,
+            color: selected ? AppColors.textOnAccent : AppColors.muDark,
+            fontWeight: FontWeight.w800,
             fontSize: 12,
-            fontWeight: FontWeight.bold,
           ),
         ),
       ),
