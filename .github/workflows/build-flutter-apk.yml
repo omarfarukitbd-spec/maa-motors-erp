@@ -36,15 +36,13 @@ jobs:
       - name: Verify Flutter & Environment
         run: flutter doctor -v
 
-      - name: Scaffold Android Support & Scaffolding
+      - name: Install Dependencies & Prepare Android Assets
         working-directory: ./Godown_Counting_App
         run: |
-          cp pubspec.yaml pubspec.backup.yaml
-          flutter create . --project-name godown_counting_app --org com.maamotors --platforms android
-          cp pubspec.backup.yaml pubspec.yaml
           cp google-services.json android/app/google-services.json || true
           cp -r assets/launcher_icons/* android/app/src/main/res/ || true
           flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build Release APK
         working-directory: ./Godown_Counting_App
